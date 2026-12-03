@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const rootDomain = "caremind.in";
+const rootDomain = "https://medicore-client-six.vercel.app";
 
 const extractSubdomain = (req) => {
   const host = req.headers.get("host");
