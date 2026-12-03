@@ -1,5 +1,18 @@
+import { Sen, Uncial_Antiqua } from "next/font/google";
 import "./globals.css";
 
+const sen = Sen({
+  subsets: ["latin"],
+  variable: "--font-sen",
+  display: "swap",
+});
+
+const uncial = Uncial_Antiqua({
+  subsets: ["latin"],
+  variable: "--font-uncial",
+  weight: "400",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL(
@@ -67,11 +80,10 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sen.variable} ${uncial.variable} bg-slate-100`}>
+      <body>
+        {children}
+      </body>
     </html>
   );
 }

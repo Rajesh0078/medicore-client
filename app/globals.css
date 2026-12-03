@@ -1,1 +1,239 @@
 @import "tailwindcss";
+
+/* ========================================
+   MEDICORE DESIGN TOKENS
+======================================== */
+
+:root {
+  /* Brand */
+  --primary: #041d51;
+  --primary-hover: #062969;
+  --primary-light: #2256da;
+
+  /* Header */
+  --primary-text: #d2cfcf;
+  --header-muted: #E2E8F0;
+  --header-border: rgba(148, 163, 184, 0.65);
+  --header-glass: rgba(255, 255, 255, 0.10);
+  --header-glass-hover: rgba(148, 163, 184, 0.40);
+
+  /* Primary Button */
+  --button-primary-bg: #FFFFFF;
+  --button-primary-text: #041d51;
+
+  /* Surfaces */
+  --canvas: #2256da;
+  --sidebar: #F3F4F7;
+  --surface: #FFFFFF;
+  --inset: #F4F6F9;
+  --line: #E8EBF0;
+
+  /* Text */
+  --ink: #171B22;
+  --ink-2: #4B5361;
+  --ink-3: #8A92A0;
+
+  /* Status */
+  --ok: #32C267;
+  --ok-ink: #17803D;
+  --ok-tint: #E6F6EC;
+
+  --warn: #F3B911;
+  --warn-ink: #9A5B00;
+  --warn-tint: #FDF1D6;
+
+  --alert: #EF7D1A;
+  --alert-ink: #B5500A;
+  --alert-tint: #FDEADB;
+
+  --danger: #B31B1F;
+  --danger-tint: #FBE4E3;
+  --danger-line: #E8A3A5;
+
+  /* Data */
+  --cyan: #1DB4D4;
+  --info: #3980F4;
+  --violet: #6D4AE0;
+  --scheduled: #D5DAE1;
+
+  /* Shape */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+
+  /* Shadows */
+  --shadow-card:
+    0 1px 2px rgba(20, 28, 40, .04),
+    0 2px 8px rgba(20, 28, 40, .04);
+
+  --shadow-pop:
+    0 8px 28px rgba(20, 28, 40, .14),
+    0 1px 3px rgba(20, 28, 40, .08);
+
+  /* Typography */
+  --font: 'Inter', system-ui, sans-serif;
+
+  /* Spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+}
+
+/* ========================================
+   TAILWIND V4 THEME
+======================================== */
+
+@theme {
+  /* Brand colors */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+
+  /* Surfaces */
+  --color-canvas: var(--canvas);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-line: var(--line);
+
+  /* Header */
+  --color-header-text: var(--header-text);
+  --color-header-muted: var(--header-muted);
+  --color-header-border: var(--header-border);
+  --color-header-glass: var(--header-glass);
+  --color-header-glass-hover: var(--header-glass-hover);
+
+  /* Text */
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  /* Status */
+  --color-ok: var(--ok);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-tint: var(--ok-tint);
+
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-tint: var(--warn-tint);
+
+  --color-alert: var(--alert);
+  --color-alert-ink: var(--alert-ink);
+  --color-alert-tint: var(--alert-tint);
+
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-danger-line: var(--danger-line);
+
+  /* Data */
+  --color-cyan: var(--cyan);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-scheduled: var(--scheduled);
+
+  /* Typography */
+  --font-sans: var(--font);
+
+  /* Radius */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  /* Shadows */
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  /* Custom spacing */
+  --spacing-1: var(--s1);
+  --spacing-2: var(--s2);
+  --spacing-3: var(--s3);
+  --spacing-4: var(--s4);
+  --spacing-5: var(--s5);
+  --spacing-6: var(--s6);
+  --spacing-8: var(--s8);
+}
+
+/* ========================================
+   COMPONENT UTILITIES
+======================================== */
+
+@utility bg-primary-gradient {
+  @apply bg-linear-to-br from-primary to-primary-light;
+}
+
+@utility bg-header-glass {
+  background: var(--header-glass);
+}
+
+@utility header-fixed {
+  @apply fixed top-0 left-0 right-0 z-1
+}
+
+@utility flex-between-center {
+  @apply flex justify-between items-center
+}
+
+@utility header-glass-button {
+  background: var(--header-glass);
+  border: 1px solid var(--header-border);
+  color: var(--header-text);
+  border-radius: 999px;
+}
+
+@utility header-primary-button {
+  @apply py-2;
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
+  border-radius: var(--r-md);
+  font-weight: 500;
+  font-size: 12px !important;
+}
+
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'sen', sans-serif !important;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  cursor: pointer !important;
+}
+
+h1 {
+  @apply text-[19px]!
+}
+
+h3 { 
+  @apply text-[12px]! text-slate-300!
+}
+
+.card {
+  @apply p-2 w-full bg-white rounded-xl border border-slate-300/80
+}
+
+/* input {
+  @apply w-full border border-slate-300 rounded-lg! px-2 h-9 outline-none bg-white!
+} */
