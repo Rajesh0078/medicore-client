@@ -234,6 +234,6 @@ h3 {
   @apply p-2 w-full bg-white rounded-xl border border-slate-300/80
 }
 
-/* input {
-  @apply w-full border border-slate-300 rounded-lg! px-2 h-9 outline-none bg-white!
-} */
+input {
+  @apply mt-1 w-full rounded-[6px] border border-header-muted focus:border-primary-light/60 px-3 py-1 text-sm outline-none transition-colors placeholder:text-slate-400 placeholder:text-xs;
+}

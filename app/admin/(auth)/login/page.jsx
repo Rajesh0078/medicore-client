@@ -121,7 +121,7 @@ const Login = () => {
                 {...register("rememberMe")}
                 className="w-4! h-4! rounded border-slate-300! accent-blue-600 cursor-pointer"
               />
-              <span className="text-sm text-slate-500">
+              <span className="text-sm text-slate-500 mt-1">
                 Keep me signed in on this device
               </span>
             </label>
@@ -150,7 +150,7 @@ const Login = () => {
         <button
           type="button"
           disabled={isPending}
-          className="w-full bg-white border border-slate-300 h-9 rounded-xl font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full bg-slate-50 border border-slate-300 h-9 rounded-xl font-medium disabled:opacity-60 disabled:cursor-not-allowed"
         >
           Continue with single sign in
         </button>

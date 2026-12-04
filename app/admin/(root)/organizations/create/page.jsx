@@ -18,7 +18,48 @@ const steps = [
 
 const CreateOrganization = () => {
   const router = useRouter();
-  const { register } = useForm()
+  const { register, setValue, watch, formState: { errors }, } = useForm({
+    mode: 'onChange',
+    defaultValues: {
+      // Organization Identity & Business Information
+      display_name: '',
+      legal_name: '',
+      organization_code: '',
+      legal_entity_type: '',
+      organization_category: '',
+      registration_number: '',
+      registration_authority: '',
+      country_of_incorporation: '',
+      gst: '',
+      pan: '',
+      year_established: '',
+      website: '',
+
+      // Primary Contact Information
+      primary_contact_person: '',
+      contact_designation: '',
+      phone: '',
+      email: '',
+      alternate_phone: '',
+      alternate_email: '',
+
+      // Registered Address
+      address_type: '',
+      address_line1: '',
+      address_line2: '',
+      pincode: '',
+      city: '',
+      district: '',
+      state: '',
+      country: '',
+
+      // Corporate Licensing & Compliance
+      registration_issue_date: '',
+      license_number: '',
+      license_exp_date: '',
+      accreditation: '',
+    },
+  })
 
   const {
     currentStep,
@@ -80,7 +121,7 @@ const CreateOrganization = () => {
                       background: completed
                         ? "white"
                         : active
-                          ? "#2256da95"
+                          ? "#2256da"
                           : "white",
 
                       clipPath: innerClip,
@@ -119,26 +160,26 @@ const CreateOrganization = () => {
           <div className="p-4 mb-3 bg-white border border-header-muted rounded-[6px]">
             {
               currentStep === 0 && (
-                <BasicInformation register={register} />
+                <BasicInformation register={register} setValue={setValue} watch={watch} errors={errors} />
               )
             }
           </div>
 
           <div className="flex justify-between items-center">
-            <div className="text-gray-400 text-xs">Step {currentStep} of 4 | Fields marked * are required</div>
+            <div className="text-gray-400 text-xs">Step {currentStep + 1} of 4 | Fields marked * are required</div>
             <div className="flex gap-2">
               {
                 currentStep === 0 ? (
-                  <button type="button" className="bg-white border border-header-muted text-gray-600 h-8 px-4 rounded-[6px]">
+                  <button type="button" className="bg-white border border-header-muted text-gray-700 h-8 px-4 rounded-[6px]">
                     Cancel
                   </button>
                 ) : (
-                  <button type="button" onClick={() => goToStep(currentStep - 1)} className="bg-white border border-header-muted text-gray-600 h-8 px-4 rounded-[6px]">
+                  <button type="button" onClick={() => goToStep(currentStep - 1)} className="bg-white border border-header-muted text-gray-700 h-8 px-4 rounded-[6px]">
                     Back
                   </button>
                 )
               }
-              <button role="button" className="bg-white border border-header-muted text-gray-600 h-8 px-4 rounded-[6px]">
+              <button type="button" className="bg-white border border-header-muted text-gray-700 h-8 px-4 rounded-[6px]">
                 Save as draft
               </button>
               <button onClick={() => goToStep(currentStep + 1)} type="button" className="bg-primary-light text-white h-8 px-5 rounded-[6px]">
@@ -152,9 +193,9 @@ const CreateOrganization = () => {
 
       {/* AI Sidebar */}
       <div className="w-[320px] shrink-0 min-h-137 p-3 border border-header-muted bg-white rounded-[6px]">
-        <div className="flex gap-2 items-center mb-3">
+        <div className="flex gap-2 items-center mb-4">
           <HugeiconsIcon icon={AiBrain02Icon} className="text-primary-light" />
-          <h4 className="text-sm font-semibold text-primary-light">
+          <h4 className="text-[15px] font-semibold text-primary-light">
             AI Assistant
           </h4>
         </div>
