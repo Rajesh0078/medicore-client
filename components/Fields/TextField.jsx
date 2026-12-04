@@ -52,7 +52,7 @@ const TextField = ({
         max={max}
         step={step}
         {...register(id, inputValidation)}
-        className={`w-full rounded-[6px] border px-3 h-8 text-xs! outline-none transition-colors placeholder:text-slate-400 placeholder:text-xs
+        className={`w-full rounded-[6px] border px-3 h-8 text-xs! font-semibold! outline-none transition-colors placeholder:font-light! placeholder:text-slate-400 placeholder:text-xs
           ${error
             ? "border-red-500! focus:border-red-500!"
             : "border-header-muted focus:border-primary-light/60"

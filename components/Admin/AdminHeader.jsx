@@ -145,7 +145,7 @@ const AdminHeader = () => {
           <button>
             <HugeiconsIcon icon={Bell} className='h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full' />
           </button>
-          <button className='h-8 w-8 sm:w-auto sm:px-4 text-primary text-xs font-medium flex gap-1 justify-center items-center bg-white rounded-full'>
+          <button className='h-8 w-8 ml-2 xl:ml-0 sm:w-auto sm:px-4 text-primary text-xs font-medium flex gap-1 justify-center items-center bg-white rounded-full'>
             <HugeiconsIcon icon={SparklesIcon} size={17} className='' />
             <div className='mt-0.5 hidden sm:inline'>Ask MedMind</div>
           </button>

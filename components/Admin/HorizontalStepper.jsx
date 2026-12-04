@@ -1,4 +1,3 @@
-import { useStepper } from '@/lib/hooks/useStepper';
 import React from 'react';
 
 const steps = [
@@ -8,12 +7,7 @@ const steps = [
   { title: "Review & Create", description: "Review and submit" },
 ];
 
-const HorizontalStepper = () => {
-  const {
-    currentStep,
-    goToStep,
-    isCompleted,
-  } = useStepper(steps.length);
+const HorizontalStepper = ({ currentStep, goToStep, isCompleted }) => {
   return (
     <div className="flex items-center flex-1 min-w-0 h-10 rounded-[6px] overflow-hidden">
       {steps.map((step, index) => {
@@ -53,22 +47,18 @@ const HorizontalStepper = () => {
             <div
               className="absolute inset-px flex items-center justify-center gap-3 px-4"
               style={{
-                background: completed
-                  ? "white"
-                  : active
-                    ? "#2256da"
-                    : "white",
-
+                background: active
+                  ? "#2256da"
+                  : "white",
                 clipPath: innerClip,
               }}
             >
               {/* Step Number */}
               <div
-                className={`shrink-0 h-6 w-6 rounded-full border flex items-center justify-center text-[13px] font-medium ${completed
-                  ? "bg-primary-light border-primary-light text-white"
-                  : active ? " text-white"
-                    : "bg-white border-[#5c6373]! text-[#5c6373]!"
-                  }`}
+                className={`shrink-0 h-6 w-6 rounded-full border flex items-center justify-center text-[13px] font-medium 
+                  ${active ? " text-white" : "bg-white border-[#5c6373]! text-[#5c6373]!"}
+                  ${completed && 'bg-primary-light! text-white! border-white!'}`
+                }
               >
                 {completed ? "✓" : index + 1}
               </div>
@@ -76,9 +66,8 @@ const HorizontalStepper = () => {
               {/* Step Information */}
               <div className="min-w-0 text-left">
                 <h3
-                  className={`text-[13px]! font-semibold leading-5 truncate ${completed
-                    ? "text-[#5c6373]!"
-                    : active ? "text-white!"
+                  className={`text-[13px]! font-semibold leading-5 truncate 
+                    ${active ? "text-white!"
                       : "text-[#5c6373]!"
                     }`}
                 >

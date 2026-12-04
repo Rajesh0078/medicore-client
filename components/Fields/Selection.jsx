@@ -15,9 +15,12 @@ const Selection = ({
   disabled = false,
   searchable = false,
   className = '',
+  errors = {}
 }) => {
   const [isOpen, setIsOpen] = useState(false)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState('');
+
+  const error = errors?.[id];
 
   const dropdownRef = useRef(null)
 
@@ -87,7 +90,7 @@ const Selection = ({
         onClick={() => setIsOpen((prev) => !prev)}
         className={`w-full pl-3 pr-2 h-8 rounded-[6px] border mt-1
           flex items-center justify-between text-left text-xs!
-          outline-none transition-all
+          outline-none
           ${isOpen
             ? 'border-primary-light'
             : 'border-gray-200'
@@ -95,12 +98,14 @@ const Selection = ({
           ${disabled
             ? 'bg-gray-100 cursor-not-allowed'
             : 'bg-white hover:border-gray-300'
-          }`}
+          }
+          ${error ? 'border-red-600 hover:border-red-600' : ''}`
+        }
       >
         <span
           className={
             selectedOption
-              ? 'text-gray-900'
+              ? 'text-gray-900 font-semibold'
               : 'text-slate-400 text-xs'
           }
         >
