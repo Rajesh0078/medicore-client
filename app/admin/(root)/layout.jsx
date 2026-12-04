@@ -7,7 +7,7 @@ const Layout = ({ children }) => {
     <div className='bg-slate-100 relative'>
       <AdminHeader />
       <AdminPageWrapper>
-        {children}
+        {/* {children} */}
       </AdminPageWrapper>
     </div>
   )

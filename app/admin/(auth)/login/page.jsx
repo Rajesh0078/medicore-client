@@ -41,7 +41,6 @@ const Login = () => {
   return (
     <div className="flex items-center justify-center flex-col h-full">
       <div className="w-full max-w-md">
-
         <div className="mb-8">
           <h1 className="text-4xl font-semibold mb-1">
             Welcome Back

@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import AdminSidebar from './AdminSidebar';
 
 const LINKS = [
   { name: 'Overview', path: '/admin/overview' },
@@ -18,7 +19,7 @@ const LINKS = [
 ]
 
 const AdminHeader = () => {
-  const { pathname, actions, description, subLinks, title, activeSubLink } = useAdminNavigation();
+  const { pathname, actions, description, subLinks, title } = useAdminNavigation();
   const router = useRouter();
 
   const [isExporting, setIsExporting] = useState(false);
@@ -111,8 +112,9 @@ const AdminHeader = () => {
   };
   return (
     <div className='h-54 w-full bg-primary-gradient header-fixed flex flex-col gap-7 text-white px-4 pt-4 pb-6'>
-      <div className='flex justify-between items-center'>
-        <div className='flex items-center gap-1'>
+      <div className='flex justify-between items-center h-8.75'>
+        <div className='flex items-center h-full gap-1'>
+          <AdminSidebar />
           <div className='relative h-8 w-8'>
             <div className='h-8 w-8 bg-white rounded-full absolute'></div>
             <div className='h-7 w-7 bg-transparent border-5 border-primary rounded-full absolute left-1.5 top-0.5'></div>
@@ -120,7 +122,7 @@ const AdminHeader = () => {
           <div className='text-[15px] font-bold'>
             MediCore
           </div>
-          <div className='border border-header-border h-9 ml-4 flex items-center gap-1 bg-header-glass px-1 rounded-full text-[12px] font-medium text-header-text'>
+          <div className='border border-header-border h-9 ml-4 hidden xl:flex items-center gap-1 bg-header-glass px-1 rounded-full text-[12px] font-medium text-header-text'>
             {
               LINKS.map(link => {
                 const isActive = pathname.includes(link.path)
@@ -136,20 +138,20 @@ const AdminHeader = () => {
             }
           </div>
         </div>
-        <div className='flex gap-2'>
+        <div className='flex gap-1 xl:gap-2'>
           <button>
-            <HugeiconsIcon icon={Search} className='h-8 w-8 bg-header-glass border border-header-border p-2 rounded-full' />
+            <HugeiconsIcon icon={Search} className='h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full' />
           </button>
           <button>
-            <HugeiconsIcon icon={Bell} className='h-8 w-8 bg-header-glass border border-header-border p-2 rounded-full' />
+            <HugeiconsIcon icon={Bell} className='h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full' />
           </button>
-          <button className='h-8 px-4 text-primary text-xs font-medium flex gap-1 items-center bg-white rounded-full'>
+          <button className='h-8 w-8 sm:w-auto sm:px-4 text-primary text-xs font-medium flex gap-1 justify-center items-center bg-white rounded-full'>
             <HugeiconsIcon icon={SparklesIcon} size={17} className='' />
-            <div className='mt-0.5'>Ask MedMind</div>
+            <div className='mt-0.5 hidden sm:inline'>Ask MedMind</div>
           </button>
         </div>
       </div>
-      <div className='flex gap-2'>
+      <div className='xl:flex gap-2 hidden'>
         <div className='h-11.5 w-11.5 bg-slate-400/30 border border-slate-400 rounded-xl text-slate-100 flex'>
           <HugeiconsIcon icon={CorporateIcon} className='m-auto' />
         </div>
@@ -158,7 +160,7 @@ const AdminHeader = () => {
           <h3>{description}</h3>
         </div>
       </div>
-      <div className='flex justify-between items-end'>
+      <div className='hidden xl:flex justify-between items-end'>
         <div className='flex gap-5'>
           {
             subLinks.filter(sub => sub.isSubLink).map(sub => {

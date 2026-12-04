@@ -5,7 +5,7 @@ import React from 'react'
 const layout = ({ children }) => {
   return (
     <div className='p-2 flex min-h-screen gap-4 bg-white'>
-      <div className='basis-[70%] rounded-xl bg-linear-to-br from-[#041d51] to-[#2256da] text-white p-10 pr-20'>
+      <div className='basis-[70%] hidden xl:inline rounded-xl bg-linear-to-br from-[#041d51] to-[#2256da] text-white p-10 pr-20'>
         <div className='flex gap-1 items-center'>
           <div className='relative h-8 w-8'>
             <div className='h-8 w-8 bg-white rounded-full absolute'></div>
@@ -34,7 +34,7 @@ const layout = ({ children }) => {
           </div>
         </div>
       </div>
-      <div className='basis-full'>{children}</div>
+      <div className='basis-full p-4 xl:p-0'>{children}</div>
     </div>
   )
 }
