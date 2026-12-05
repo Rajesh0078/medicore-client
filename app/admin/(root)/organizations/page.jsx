@@ -1,4 +1,5 @@
 import React, { Suspense } from "react";
+import { connection } from "next/server";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 import OrganizationsOverview from "@/components/Admin/OrganizationsOverview";
@@ -32,7 +33,11 @@ async function OrganizationsOverviewContent() {
   return <OrganizationsOverview organizations={organizations} loadError={loadError} />;
 }
 
-export default function OrganizationsPage() {
+export default async function OrganizationsPage() {
+  // This page reads the authenticated request cookie through apiFetch.
+  // Opt out of prerendering before the request-bound API call is rendered.
+  await connection();
+
   return (
     <Suspense fallback={<OrganizationsOverviewSkeleton />}>
       <OrganizationsOverviewContent />
