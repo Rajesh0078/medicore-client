@@ -184,7 +184,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
               <p className="mt-1.5 text-[25px] font-semibold leading-7 tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
               <p className="mt-1 text-[11px] text-slate-600">{card.note}</p>
             </div>
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] ${card.iconTone}`}><HugeiconsIcon icon={card.icon} size={18} strokeWidth={1.8} /></span>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] ${card.iconTone}`}><HugeiconsIcon icon={card.icon} size={24} strokeWidth={1.8} /></span>
           </section>
         ))}
       </div>
