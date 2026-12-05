@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo } from "react";
-import Link from "next/link";
 import DataTable from "@/components/Admin/DataTable";
 
 const read = (item, ...keys) => {
@@ -59,7 +58,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
       header: "Organization",
       render: (row) => (
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-semibold text-blue-800">{row._name.slice(0, 1).toUpperCase()}</div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-blue-50 text-sm font-semibold text-blue-800">{row._name.slice(0, 1).toUpperCase()}</div>
           <div className="min-w-0">
             <p className="max-w-64 truncate font-semibold text-slate-800">{row._name}</p>
             <p className="mt-1 text-[11px] text-slate-400">{row._code}</p>
@@ -74,7 +73,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
     {
       key: "status",
       header: "Status",
-      render: (row) => <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset ${statusStyles[row._status] ?? "bg-slate-100 text-slate-600 ring-slate-500/10"}`}>{row._status}</span>,
+      render: (row) => <span className={`inline-flex rounded-[6px] px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset ${statusStyles[row._status] ?? "bg-slate-100 text-slate-600 ring-slate-500/10"}`}>{row._status}</span>,
     },
     { key: "created", header: "Created", render: (row) => formatDate(row._created) },
   ];
@@ -89,41 +88,30 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
     ],
   }];
 
+  const summaryCards = [
+    { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: "▦", tone: "bg-blue-50 text-blue-700" },
+    { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: "✓", tone: "bg-emerald-50 text-emerald-700" },
+    { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: "◷", tone: "bg-amber-50 text-amber-700" },
+    { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: "−", tone: "bg-rose-50 text-rose-700" },
+  ];
+
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 pb-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-medium text-slate-500">Platform administration / Organizations</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Organization overview</h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500">Manage healthcare organizations, review their platform status, and monitor subscription coverage.</p>
-        </div>
-        <Link href="/admin/organizations/create" className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-hover">
-          <span className="mr-2 text-base leading-none">+</span> Create organization
-        </Link>
-      </div>
-
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: "▦", tone: "bg-blue-50 text-blue-700" },
-          { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: "✓", tone: "bg-emerald-50 text-emerald-700" },
-          { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: "◷", tone: "bg-amber-50 text-amber-700" },
-          { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: "−", tone: "bg-rose-50 text-rose-700" },
-        ].map((card) => (
-          <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">{card.label}</p>
-                <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
-              </div>
-              <span className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-semibold ${card.tone}`}>{card.icon}</span>
+        {summaryCards.map((card) => (
+          <section key={card.label} className="flex h-[112px] items-center justify-between rounded-[6px] border border-slate-200 bg-white px-4 py-3 shadow-sm">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500">{card.label}</p>
+              <p className="mt-2 text-[26px] font-semibold leading-8 tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
+              <p className="mt-1 text-[11px] text-slate-400">{card.note}</p>
             </div>
-            <p className="mt-2 text-[11px] text-slate-400">{card.note}</p>
-          </div>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-base font-semibold ${card.tone}`}>{card.icon}</span>
+          </section>
         ))}
       </div>
 
       {loadError && (
-        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div role="alert" className="rounded-[6px] border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
           Organization data could not be loaded: {loadError}. The table will show records when the API is available.
         </div>
       )}
@@ -133,7 +121,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
           <h3 className="text-sm font-semibold text-slate-900">All organizations</h3>
           <p className="mt-1 text-xs text-slate-500">A consolidated view of every organization registered on the platform.</p>
         </div>
-        <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500"> {rows.length} records </span>
+        <span className="rounded-[6px] border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500">{rows.length} records</span>
       </div>
 
       <DataTable
