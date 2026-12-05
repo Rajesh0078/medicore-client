@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { Search } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 const getValue = (row, key) => key.split(".").reduce((value, part) => value?.[part], row);
 
@@ -47,7 +49,7 @@ export default function DataTable({
     <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
       <div className="flex flex-col gap-2.5 border-b border-header-muted p-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative min-w-0 flex-1 lg:max-w-sm">
-          <div className="pointer-events-none absolute left-3 top-1/2 text-2xl mb-1! -translate-y-1/2 text-slate-500" aria-hidden="true">⌕</div>
+          <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true"><HugeiconsIcon icon={Search} size={16} strokeWidth={1.8} /></div>
           <input
             aria-label="Search table"
             value={query}
