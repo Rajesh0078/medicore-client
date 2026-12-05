@@ -9,10 +9,12 @@ import HorizontalStepper from "@/components/Admin/HorizontalStepper";
 import { useCreateOrganization } from "@/lib/hooks/useCreateOrganization";
 import AiExtractor from "@/components/Admin/CreateOrganization/AiExtractor";
 import SelectPlan from "@/components/Admin/CreateOrganization/SelectPlan";
+import AdminUserCreation from "@/components/Admin/CreateOrganization/AdminUserCreation";
+import ReviewAndCreate from "@/components/Admin/CreateOrganization/ReviewAndCreate";
 
 const CreateOrganization = () => {
   const router = useRouter();
-  const { register, setValue, watch, formState: { errors }, trigger } = useForm({
+  const { register, setValue, watch, formState: { errors }, trigger, getValues } = useForm({
     mode: 'onChange',
     shouldUnregister: false,
     defaultValues: {
@@ -74,12 +76,14 @@ const CreateOrganization = () => {
           <HorizontalStepper currentStep={currentStep} goToStep={goToStep} isCompleted={isCompleted} />
         </div>
         <form>
-          <div className="p-4 mb-3 bg-white border border-header-muted rounded-[6px]">
+          <div>
             {currentStep === 0 && <BasicInformation register={register} setValue={setValue} watch={watch} errors={errors} />}
             {currentStep === 1 && <SelectPlan />}
+            {currentStep === 2 && <AdminUserCreation register={register} setValue={setValue} watch={watch} errors={errors} />}
+            {currentStep === 3 && <ReviewAndCreate getValues={getValues} />}
           </div>
 
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center mt-4">
             <div className="text-gray-600 text-xs">Step {currentStep + 1} of 4 | Fields marked * are required</div>
             <div className="flex gap-2">
               {
@@ -97,16 +101,22 @@ const CreateOrganization = () => {
                 <HugeiconsIcon icon={LicenseDraftIcon} size={16} className="inline mr-2" />
                 Save as draft
               </button>
-              <button onClick={handleNextStep} type="button" className="bg-primary-light text-white h-8 px-5 rounded-[6px]">
-                Next
-                <HugeiconsIcon icon={ArrowRight03Icon} size={18} className="inline ml-1" />
-              </button>
+              {
+                currentStep === 3 ? (
+                  <button type="button" className="bg-primary-light text-white h-8 px-5 rounded-[6px]">Create Organization</button>
+                ) : (
+                  <button onClick={handleNextStep} type="button" className="bg-primary-light text-white h-8 px-5 rounded-[6px]">
+                    Next
+                    <HugeiconsIcon icon={ArrowRight03Icon} size={18} className="inline ml-1" />
+                  </button>
+                )
+              }
             </div>
           </div>
         </form>
       </div>
 
-      {currentStep === 0 && <AiExtractor />}
+
 
     </div>
   );

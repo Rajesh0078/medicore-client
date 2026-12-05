@@ -110,7 +110,7 @@ const SelectPlan = ({ onSelectPlan }) => {
     new Intl.NumberFormat('en-IN').format(price)
 
   return (
-    <div className="w-full">
+    <div className="panel">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">

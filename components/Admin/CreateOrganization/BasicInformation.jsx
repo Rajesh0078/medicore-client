@@ -3,6 +3,7 @@ import React from 'react'
 import TextField from '@/components/Fields/TextField'
 import Selection from '@/components/Fields/Selection'
 import { addressFields, basicInfoFields, complianceFields, contactInfoFields } from '@/lib/constants/organizationCreationFields'
+import AiExtractor from './AiExtractor'
 
 const BasicInformation = ({ register, setValue, watch, errors }) => {
   const renderSection = (title, fields, columns = 'lg:grid-cols-3') => (
@@ -45,14 +46,17 @@ const BasicInformation = ({ register, setValue, watch, errors }) => {
   )
 
   return (
-    <div className='space-y-2'>
-      {renderSection('Organization Identity & Business Information', basicInfoFields)}
+    <div className='flex gap-3'>
+      <div className='space-y-2 panel'>
+        {renderSection('Organization Identity & Business Information', basicInfoFields)}
 
-      {renderSection('Primary Contact Information', contactInfoFields)}
+        {renderSection('Primary Contact Information', contactInfoFields)}
 
-      {renderSection('Registered Address', addressFields)}
+        {renderSection('Registered Address', addressFields)}
 
-      {renderSection('Corporate Licensing & Compliance', complianceFields)}
+        {renderSection('Corporate Licensing & Compliance', complianceFields)}
+      </div>
+      <AiExtractor />
     </div>
   )
 }
