@@ -58,10 +58,10 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
       header: "Organization",
       render: (row) => (
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-blue-50 text-sm font-semibold text-blue-800">{row._name.slice(0, 1).toUpperCase()}</div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-blue-100 bg-blue-50 text-sm font-semibold text-blue-800">{row._name.slice(0, 1).toUpperCase()}</div>
           <div className="min-w-0">
             <p className="max-w-64 truncate font-semibold text-slate-800">{row._name}</p>
-            <p className="mt-1 text-[11px] text-slate-400">{row._code}</p>
+            <p className="mt-1 text-[11px] text-slate-500">{row._code}</p>
           </div>
         </div>
       ),
@@ -89,23 +89,23 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
   }];
 
   const summaryCards = [
-    { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: "▦", tone: "bg-blue-50 text-blue-700" },
-    { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: "✓", tone: "bg-emerald-50 text-emerald-700" },
-    { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: "◷", tone: "bg-amber-50 text-amber-700" },
-    { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: "−", tone: "bg-rose-50 text-rose-700" },
+    { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: "▦", tone: "border-l-blue-500 bg-blue-50/40", iconTone: "bg-blue-100 text-blue-800" },
+    { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: "✓", tone: "border-l-emerald-500 bg-emerald-50/40", iconTone: "bg-emerald-100 text-emerald-800" },
+    { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: "◷", tone: "border-l-amber-500 bg-amber-50/40", iconTone: "bg-amber-100 text-amber-800" },
+    { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: "−", tone: "border-l-rose-500 bg-rose-50/40", iconTone: "bg-rose-100 text-rose-800" },
   ];
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 pb-8">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
-          <section key={card.label} className="flex h-[112px] items-center justify-between rounded-[6px] border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <section key={card.label} className={`flex h-[112px] items-center justify-between rounded-[6px] border border-header-muted border-l-[3px] px-4 py-3 ${card.tone}`}>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">{card.label}</p>
+              <p className="text-xs font-semibold text-slate-700">{card.label}</p>
               <p className="mt-2 text-[26px] font-semibold leading-8 tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
-              <p className="mt-1 text-[11px] text-slate-400">{card.note}</p>
+              <p className="mt-1 text-[11px] text-slate-600">{card.note}</p>
             </div>
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-base font-semibold ${card.tone}`}>{card.icon}</span>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-base font-semibold ${card.iconTone}`}>{card.icon}</span>
           </section>
         ))}
       </div>
@@ -118,10 +118,10 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
 
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">All organizations</h3>
-          <p className="mt-1 text-xs text-slate-500">A consolidated view of every organization registered on the platform.</p>
+          <h3 className="text-sm font-semibold text-slate-700">All organizations</h3>
+          <p className="mt-1 text-xs text-slate-600">A consolidated view of every organization registered on the platform.</p>
         </div>
-        <span className="rounded-[6px] border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-500">{rows.length} records</span>
+        <span className="rounded-[6px] border border-header-muted bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700">{rows.length} records</span>
       </div>
 
       <DataTable
