@@ -176,7 +176,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 pb-8">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
-          <section key={card.label} className={`flex h-[104px] items-center justify-between rounded-[6px] border border-header-muted border-l-[3px] bg-white px-4 py-3 ${card.accent}`}>
+          <section key={card.label} className={`flex h-26 items-center justify-between rounded-[6px] border border-header-muted border-l-[3px] bg-white px-4 py-3 ${card.accent}`}>
             <div className="min-w-0">
               <p className="text-xs font-semibold text-slate-700">{card.label}</p>
               <p className="mt-1.5 text-[25px] font-semibold leading-7 tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
@@ -195,7 +195,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
 
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">All organizations</h3>
+          <h3 className="text-sm! font-semibold text-gray-700!">All organizations</h3>
           <p className="mt-0.5 text-xs text-slate-600">Review registered entities, ownership details, contacts, and platform status.</p>
         </div>
         <span className="shrink-0 rounded-[6px] border border-header-muted bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700">{rows.length} records</span>

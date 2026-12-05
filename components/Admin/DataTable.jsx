@@ -47,13 +47,13 @@ export default function DataTable({
     <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
       <div className="flex flex-col gap-2.5 border-b border-header-muted p-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative min-w-0 flex-1 lg:max-w-sm">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">⌕</span>
+          <div className="pointer-events-none absolute left-3 top-1/2 text-2xl mb-1! -translate-y-1/2 text-slate-500" aria-hidden="true">⌕</div>
           <input
             aria-label="Search table"
             value={query}
             onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder={searchPlaceholder}
-            className="!m-0 !h-8 !w-full !rounded-[6px] !border-header-muted !bg-white !pl-9 !text-xs !text-slate-800 placeholder:!text-slate-500 focus:!border-primary-light/70 focus:!ring-1 focus:!ring-primary-light/20"
+            className="!m-0 h-8! w-full! rounded-[6px]! border-header-muted! bg-white! !pl-9 !text-xs !text-slate-800 placeholder:!text-slate-500 focus:!border-primary-light/70 focus:!ring-1 focus:!ring-primary-light/20"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
