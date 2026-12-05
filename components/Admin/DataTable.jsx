@@ -43,8 +43,8 @@ export default function DataTable({
   };
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center lg:justify-between">
+    <section className="overflow-hidden rounded-[6px] border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-col gap-3 border-b border-slate-100 p-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative min-w-0 flex-1 lg:max-w-sm">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">⌕</span>
           <input
@@ -52,12 +52,12 @@ export default function DataTable({
             value={query}
             onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder={searchPlaceholder}
-            className="!m-0 !h-10 !w-full !rounded-lg !border-slate-200 !bg-slate-50 !pl-9 !text-sm focus:!border-blue-300 focus:!bg-white"
+            className="!m-0 !h-9 !w-full !rounded-[6px] !border-slate-200 !bg-slate-50 !pl-9 !text-xs focus:!border-blue-300 focus:!bg-white"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {filters.map(({ key, label, options }) => (
-            <label key={key} className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500">
+            <label key={key} className="flex h-9 items-center gap-2 rounded-[6px] border border-slate-200 bg-white px-3 text-xs text-slate-500">
               <span>{label}</span>
               <select
                 aria-label={label}
@@ -80,7 +80,7 @@ export default function DataTable({
           <thead className="bg-slate-50">
             <tr>
               {columns.map((column) => (
-                <th key={column.key} scope="col" className="whitespace-nowrap px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">
                   {column.header}
                 </th>
               ))}
@@ -88,9 +88,9 @@ export default function DataTable({
           </thead>
           <tbody className="divide-y divide-slate-100">
             {visibleRows.map((row, index) => (
-              <tr key={getValue(row, rowKey) ?? row.organization_id ?? index} className="transition-colors hover:bg-slate-50/80">
+              <tr key={getValue(row, rowKey) ?? row.organization_id ?? index} className="h-[60px] transition-colors hover:bg-slate-50/80">
                 {columns.map((column) => (
-                  <td key={column.key} className="px-5 py-4 align-middle text-xs text-slate-600">
+                  <td key={column.key} className="px-4 py-3 align-middle text-xs text-slate-600">
                     {column.render ? column.render(row) : getValue(row, column.key) ?? "—"}
                   </td>
                 ))}
@@ -103,14 +103,14 @@ export default function DataTable({
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-slate-500">
           Showing <span className="font-medium text-slate-700">{filteredRows.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredRows.length)}</span> of <span className="font-medium text-slate-700">{filteredRows.length}</span> organizations
         </p>
         <div className="flex items-center gap-1">
-          <button type="button" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+          <button type="button" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="h-8 rounded-[6px] border border-slate-200 px-3 text-xs text-slate-600 transition hover:border-primary-light hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
           <span className="px-2 text-xs text-slate-500">{page} / {pageCount}</span>
-          <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+          <button type="button" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="h-8 rounded-[6px] border border-slate-200 px-3 text-xs text-slate-600 transition hover:border-primary-light hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40">Next</button>
         </div>
       </div>
     </section>
