@@ -1,7 +1,8 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 import OrganizationsOverview from "@/components/Admin/OrganizationsOverview";
+import OrganizationsOverviewSkeleton from "@/components/Admin/OrganizationsOverviewSkeleton";
 
 const extractOrganizations = (response) => {
   if (Array.isArray(response)) return response;
@@ -17,7 +18,7 @@ const extractOrganizations = (response) => {
   return candidates.find(Array.isArray) ?? [];
 };
 
-export default async function OrganizationsPage() {
+async function OrganizationsOverviewContent() {
   let organizations = [];
   let loadError = null;
 
@@ -29,4 +30,12 @@ export default async function OrganizationsPage() {
   }
 
   return <OrganizationsOverview organizations={organizations} loadError={loadError} />;
+}
+
+export default function OrganizationsPage() {
+  return (
+    <Suspense fallback={<OrganizationsOverviewSkeleton />}>
+      <OrganizationsOverviewContent />
+    </Suspense>
+  );
 }
