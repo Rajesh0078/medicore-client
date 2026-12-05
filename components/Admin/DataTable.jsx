@@ -137,8 +137,8 @@ export default function DataTable({
         <span className="hidden whitespace-nowrap text-[11px] font-semibold text-slate-700 sm:block lg:ml-auto">{filteredRows.length} results</span>
       </div>
 
-      <div className="hidden w-full overflow-x-auto md:block">
-        <table className="w-full min-w-[900px] border-collapse text-left">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[1120px] border-collapse text-left">
           <thead className="bg-slate-50">
             <tr>
               {columns.map((column) => (
@@ -163,22 +163,6 @@ export default function DataTable({
             )}
           </tbody>
         </table>
-      </div>
-
-      <div className="grid gap-2.5 p-2.5 md:hidden">
-        {visibleRows.map((row, index) => (
-          <article key={getValue(row, rowKey) ?? row.organization_id ?? index} className="rounded-[6px] border border-header-muted bg-white p-3">
-            <div className="grid grid-cols-1 gap-3">
-              {columns.map((column) => (
-                <div key={column.key} className="min-w-0">
-                  <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.07em] text-slate-500">{column.header}</p>
-                  <div className="min-w-0 text-xs text-slate-700">{column.render ? column.render(row) : getValue(row, column.key) ?? "—"}</div>
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
-        {visibleRows.length === 0 && <p className="px-3 py-10 text-center text-xs font-medium text-slate-600">{emptyMessage}</p>}
       </div>
 
       <div className="flex flex-col gap-2 border-t border-header-muted px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
