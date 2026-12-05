@@ -82,7 +82,7 @@ export default function DataTable({
             {filtersOpen && (
               <>
                 <button type="button" aria-label="Close filters" className="fixed inset-0 z-30 cursor-default" onClick={() => setFiltersOpen(false)} />
-                <div id="table-filter-popover" role="dialog" aria-label="Filter organizations" className="absolute right-0 top-11 z-40 w-[min( min( calc(100vw - 2rem), 320px), 320px)] rounded-[6px] border border-header-muted bg-white p-3">
+                <div id="table-filter-popover" role="dialog" aria-label="Filter organizations" className="absolute right-0 top-11 z-40 w-[min(320px,calc(100vw-2rem))] rounded-[6px] border border-header-muted bg-white p-3">
                   <div className="mb-3 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-slate-800">Filters</p>
