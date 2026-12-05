@@ -1,12 +1,32 @@
-import { apiFetch } from '@/lib/api/apiFetch';
-import { apiRoutes } from '@/lib/api/apiRoutes';
-import React from 'react'
+import React from "react";
+import { apiFetch } from "@/lib/api/apiFetch";
+import { apiRoutes } from "@/lib/api/apiRoutes";
+import OrganizationsOverview from "@/components/Admin/OrganizationsOverview";
 
-const page = async () => {
-  const response = await apiFetch(apiRoutes['get-organizations'], { method: 'GET' });
-  return (
-    <div>page</div>
-  )
+const extractOrganizations = (response) => {
+  if (Array.isArray(response)) return response;
+  const candidates = [
+    response?.organizations,
+    response?.items,
+    response?.results,
+    response?.data?.organizations,
+    response?.data?.items,
+    response?.data?.results,
+    response?.data,
+  ];
+  return candidates.find(Array.isArray) ?? [];
+};
+
+export default async function OrganizationsPage() {
+  let organizations = [];
+  let loadError = null;
+
+  try {
+    const response = await apiFetch(apiRoutes["get-organizations"], { method: "GET" });
+    organizations = extractOrganizations(response);
+  } catch (error) {
+    loadError = error instanceof Error ? error.message : "Unexpected API error";
+  }
+
+  return <OrganizationsOverview organizations={organizations} loadError={loadError} />;
 }
-
-export default page
