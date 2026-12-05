@@ -20,6 +20,9 @@ const extractOrganizations = (response) => {
 };
 
 async function OrganizationsOverviewContent() {
+  // Keep request-bound cookie access inside the Suspense boundary so the
+  // surrounding admin layout can prerender and stream its shell.
+  await connection();
   let organizations = [];
   let loadError = null;
 
