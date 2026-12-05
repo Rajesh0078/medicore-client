@@ -20,6 +20,9 @@ const extractOrganizations = (response) => {
 };
 
 async function OrganizationsOverviewContent() {
+  // Keep request-bound cookie access inside the Suspense boundary so the
+  // surrounding admin layout can prerender and stream its shell.
+  await connection();
   let organizations = [];
   let loadError = null;
 
@@ -33,11 +36,7 @@ async function OrganizationsOverviewContent() {
   return <OrganizationsOverview organizations={organizations} loadError={loadError} />;
 }
 
-export default async function OrganizationsPage() {
-  // This page reads the authenticated request cookie through apiFetch.
-  // Opt out of prerendering before the request-bound API call is rendered.
-  await connection();
-
+export default function OrganizationsPage() {
   return (
     <Suspense fallback={<OrganizationsOverviewSkeleton />}>
       <OrganizationsOverviewContent />
