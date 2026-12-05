@@ -1,9 +1,7 @@
-"use client";
-
 import React from "react";
 
-const SkeletonBlock = ({ className = "" }) => (
-  <div className={`animate-pulse rounded-[4px] bg-slate-200 ${className}`} />
+const SkeletonBlock = ({ className = "", style }) => (
+  <div style={style} className={`animate-pulse rounded-[4px] bg-slate-200 ${className}`} />
 );
 
 export default function OrganizationsOverviewSkeleton() {
