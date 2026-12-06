@@ -5,6 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { HEADER_LINKS } from '@/lib/constants/adminNavigation';
 
 const NAV_ITEMS = [
@@ -55,8 +56,8 @@ const AdminSidebar = () => {
         <HugeiconsIcon icon={Menu01Icon} size={22} />
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-[200] flex">
+      {isOpen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[9999] flex">
           <button
             type="button"
             aria-label="Close navigation"
@@ -143,7 +144,8 @@ const AdminSidebar = () => {
               <p className="text-[10px] text-slate-400">MediCore Platform Administration</p>
             </div>
           </aside>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
