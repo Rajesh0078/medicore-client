@@ -2,9 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Building02Icon, CheckmarkCircle02Icon, Clock01Icon, CancelCircleIcon, CorporateIcon, ArrowRight03Icon } from "@hugeicons/core-free-icons";
+import { Building02Icon, CheckmarkCircle02Icon, CorporateIcon } from "@hugeicons/core-free-icons";
 
 const tabs = [
   ["overview", "Overview"], ["details", "Details"], ["users", "Users"],
