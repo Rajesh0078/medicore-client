@@ -21,7 +21,12 @@ const facilities = [
 ];
 
 function BrandMark() {
-  return <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-[3px] border-white"><span className="absolute -right-1 top-0 h-7 w-7 rounded-full bg-[#0b3b91]" /><span className="relative z-10 -ml-1 h-7 w-7 rounded-full border-[5px] border-white border-r-transparent" /></span>;
+  return (
+    <span aria-hidden="true" className="relative inline-block h-8 w-8 shrink-0">
+      <span className="absolute h-8 w-8 rounded-full bg-white" />
+      <span className="absolute left-1.5 top-0.5 h-7 w-7 rounded-full border-5 border-primary bg-transparent" />
+    </span>
+  );
 }
 function TileIcon({ children }) {
   return <span aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[9px] bg-[#eaf1ff] text-xl font-semibold text-[#2256da]">{children}</span>;
