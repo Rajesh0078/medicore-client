@@ -18,7 +18,7 @@ const LINKS = [
   { name: 'Audit Logs', path: '/admin/audit-logs' }
 ]
 
-const AdminHeader = () => {
+const AdminHeader = ({ organizationWorkspace = false }) => {
   const { pathname, actions, description, subLinks, title } = useAdminNavigation();
   const router = useRouter();
 
@@ -111,7 +111,7 @@ const AdminHeader = () => {
     }
   };
   return (
-    <div className='h-54 w-full bg-primary-gradient header-fixed flex flex-col gap-7 text-white px-4 pt-4 pb-6'>
+    <div className={`${organizationWorkspace ? 'h-16 gap-0 py-4' : 'h-54 gap-7 pt-4 pb-6'} w-full bg-primary-gradient header-fixed flex flex-col text-white px-4`}>
       <div className='flex justify-between items-center h-8.75'>
         <div className='flex items-center h-full gap-1'>
           <AdminSidebar />
@@ -125,7 +125,7 @@ const AdminHeader = () => {
           <div className='border border-header-border h-9 ml-4 hidden xl:flex items-center gap-1 bg-header-glass px-1 rounded-full text-[12px] font-medium text-header-text'>
             {
               LINKS.map(link => {
-                const isActive = pathname.includes(link.path)
+                const isActive = organizationWorkspace ? (link.path === '/admin/organizations' && pathname.startsWith('/organizations/')) : pathname.includes(link.path)
                 return (
                   <Link
                     key={link.path}
@@ -151,7 +151,7 @@ const AdminHeader = () => {
           </button>
         </div>
       </div>
-      <div className='xl:flex gap-2 hidden'>
+      {!organizationWorkspace && <div className='xl:flex gap-2 hidden'>
         <div className='h-11.5 w-11.5 bg-slate-400/30 border border-slate-400 rounded-xl text-slate-100 flex'>
           <HugeiconsIcon icon={CorporateIcon} className='m-auto' />
         </div>
@@ -160,7 +160,7 @@ const AdminHeader = () => {
           <h3>{description}</h3>
         </div>
       </div>
-      <div className='hidden xl:flex justify-between items-end'>
+      {!organizationWorkspace && <div className='hidden xl:flex justify-between items-end'>
         <div className='flex gap-5'>
           {
             subLinks.filter(sub => sub.isSubLink).map(sub => {
@@ -193,7 +193,7 @@ const AdminHeader = () => {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
