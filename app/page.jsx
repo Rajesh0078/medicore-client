@@ -49,7 +49,19 @@ export default function HomePage() {
         <Link href="/" className="flex items-center gap-2.5 text-[19px] font-bold tracking-tight"><BrandMark/>MediCore</Link>
         <nav className="hidden items-center gap-1 rounded-full border border-white/20 bg-white/10 p-1 text-[12px] font-medium text-blue-50 backdrop-blur md:flex"><a href="#overview" className="rounded-full bg-white px-4 py-2 text-[#082b70]">Overview</a><a href="#solutions" className="rounded-full px-4 py-2 hover:bg-white/10">Solutions</a><a href="#facilities" className="rounded-full px-4 py-2 hover:bg-white/10">Industries</a><a href="#why-medicore" className="rounded-full px-4 py-2 hover:bg-white/10">Why MediCore</a><a href="#contact" className="rounded-full px-4 py-2 hover:bg-white/10">Contact</a></nav>
         <div className="hidden items-center gap-2 sm:flex"><Link href="/admin/login" className="rounded-full px-3 py-2 text-xs font-medium text-white hover:bg-white/10">Log in</Link><a href="#contact" className="rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-[#082b70]">Request Demo ↗</a></div>
-        <button type="button" onClick={()=>setMenuOpen(v=>!v)} aria-label="Toggle navigation" aria-expanded={menuOpen} className="rounded-lg border border-white/30 px-3 py-2 text-sm md:hidden">☰</button>
+        <button
+          type="button"
+          onClick={() => setMenuOpen(v => !v)}
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/35 bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/20 active:bg-white/25 md:hidden"
+        >
+          <span aria-hidden="true" className="flex w-[22px] flex-col items-center gap-[5px]">
+            <span className="h-[2.5px] w-full rounded-full bg-current" />
+            <span className="h-[2.5px] w-full rounded-full bg-current" />
+            <span className="h-[2.5px] w-full rounded-full bg-current" />
+          </span>
+        </button>
         {menuOpen&&<div className="absolute left-4 right-4 top-[68px] flex flex-col gap-1 rounded-xl border border-white/20 bg-[#082b70] p-3 shadow-xl md:hidden">{[["Overview","#overview"],["Solutions","#solutions"],["Industries","#facilities"],["Why MediCore","#why-medicore"],["Contact","#contact"]].map(([label,href])=><a key={href} href={href} onClick={()=>setMenuOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-white/10">{label}</a>)}<Link href="/admin/login" className="rounded-lg px-3 py-2 text-sm hover:bg-white/10">Log in</Link></div>}
       </header>
       <div id="overview" className="mx-auto grid max-w-[1440px] items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pb-24 lg:grid-cols-[.9fr_1.1fr] lg:gap-10 lg:px-12 lg:pb-28 lg:pt-14">
