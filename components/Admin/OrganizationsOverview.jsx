@@ -169,10 +169,10 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
   ];
 
   const summaryCards = [
-    { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: Building02Icon, accent: "border-l-blue-500", iconTone: "bg-blue-50 text-blue-700" },
-    { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: CheckmarkCircle02Icon, accent: "border-l-emerald-500", iconTone: "bg-emerald-50 text-emerald-700" },
-    { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: Clock01Icon, accent: "border-l-amber-500", iconTone: "bg-amber-50 text-amber-700" },
-    { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: CancelCircleIcon, accent: "border-l-rose-500", iconTone: "bg-rose-50 text-rose-700" },
+    { label: "Total organizations", value: stats.total, note: "Registered on MediCore", icon: Building02Icon, accent: "border-l-blue-500", iconTone: "bg-blue-100 text-blue-700" },
+    { label: "Active organizations", value: stats.active, note: "Currently enabled", icon: CheckmarkCircle02Icon, accent: "border-l-emerald-500", iconTone: "bg-emerald-100 text-emerald-700" },
+    { label: "Pending review", value: stats.pending, note: "Awaiting verification", icon: Clock01Icon, accent: "border-l-amber-500", iconTone: "bg-amber-100 text-amber-700" },
+    { label: "Inactive organizations", value: stats.inactive, note: "Suspended or disabled", icon: CancelCircleIcon, accent: "border-l-rose-500", iconTone: "bg-rose-100 text-rose-700" },
   ];
 
   return (
@@ -185,7 +185,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
               <p className="mt-1.5 text-[25px] font-semibold leading-7 tracking-tight text-slate-900">{card.value.toLocaleString("en-IN")}</p>
               <p className="mt-1 text-[11px] text-slate-600">{card.note}</p>
             </div>
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] ${card.iconTone}`}><HugeiconsIcon icon={card.icon} size={24} strokeWidth={1.8} /></span>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] ${card.iconTone}`}><HugeiconsIcon icon={card.icon} size={24} strokeWidth={1.8} /></span>
           </section>
         ))}
       </div>

@@ -183,7 +183,7 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
               key={action.key}
               type="button"
               onClick={() => handleHeaderAction(action.key)}
-              className={`transition-colors px-4 py-1 border rounded ${action.type === "primary"
+              className={`transition-colors px-4 py-1 text-[13px]! border rounded ${action.type === "primary"
                 ? "bg-white text-primary border-transparent"
                 : "bg-header-glass border-header-border"
                 }`}
