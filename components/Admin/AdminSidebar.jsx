@@ -63,7 +63,7 @@ const AdminSidebar = () => {
             onClick={() => setIsOpen(false)}
             className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
           />
-          <aside className="relative z-10 flex h-full w-[min( min(88vw, 340px), 340px)] flex-col border-r border-slate-200 bg-white text-slate-800 shadow-2xl">
+          <aside className="relative z-10 flex h-full w-[min(88vw,340px)] flex-col border-r border-slate-200 bg-white text-slate-800 shadow-2xl">
             <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-slate-200 px-5">
               <Link href="/admin/overview" onClick={() => setIsOpen(false)} className="flex items-center gap-2.5">
                 <span aria-hidden="true" className="relative inline-block h-8 w-8 shrink-0">
