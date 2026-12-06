@@ -106,7 +106,11 @@ async function OrganizationRouteContent({ params }) {
 export default function OrganizationPage({ params }) {
   return (
     <>
-      <AdminHeader organizationWorkspace />
+      <Suspense
+        fallback={<div className="h-16 w-full bg-primary-gradient" aria-hidden="true" />}
+      >
+        <AdminHeader organizationWorkspace />
+      </Suspense>
       <Suspense
         fallback={
           <div className="min-h-screen bg-slate-100 px-5 pt-24 text-xs text-slate-600">
