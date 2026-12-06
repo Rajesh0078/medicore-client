@@ -31,8 +31,8 @@ export default function RupaInvitation() {
               </svg>
             </div>
 
-            <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-[#c9a96e]">Something I've been wanting to ask</p>
-            <h1 className="mt-4 font-serif text-[42px] font-medium tracking-[-0.045em] text-[#f4ead8] sm:text-[52px]">Rupa, can I kiss you?</h1>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-[#c9a96e]">A little wish, straight from my heart</p>
+            <h1 className="mt-4 font-serif text-[42px] font-medium tracking-[-0.045em] text-[#f4ead8] sm:text-[52px]">Rupa, may I steal a kiss?</h1>
             <div className="my-6 flex items-center gap-3 text-[#c9a96e]" aria-hidden="true">
               <span className="h-px w-12 bg-[#8e744b]" />
               <span className="text-sm">✦</span>
@@ -40,24 +40,24 @@ export default function RupaInvitation() {
             </div>
 
             <p className="max-w-[430px] font-serif text-[22px] leading-[1.65] text-[#eadcc3] sm:text-[25px]">
-              Can I tell you what's been on my mind?
+              If I were right beside you, I'd pull you into the softest hug, look into your eyes, and forget what I was about to say.
             </p>
 
             <p className="mt-5 max-w-[420px] text-[13px] leading-7 text-[#b8aa96] sm:text-sm">
-              I keep thinking about being close to you, looking into your eyes, brushing a strand of hair away, and sharing a kiss that neither of us wants to rush.
+              I'd brush your hair back, smile at you, move a little closer… and hope you can hear everything my heart is trying to say.
             </p>
 
             <div className="my-8 w-full border-y border-[#c9a96e]/30 px-4 py-7">
               <p className="font-serif text-[25px] italic leading-relaxed text-[#e2c58f] sm:text-[30px]">
-                Rupa, can I have a liplock with you?
+                Can I have one slow, tender liplock with you, Rupa?
               </p>
               <p className="mx-auto mt-3 max-w-[350px] text-[12px] leading-6 text-[#b8aa96]">
-                I just want to hold you close and kiss you softly… slowly… until we're both smiling.
+                Just your arms around me, my arms around you, and a kiss that makes the whole world go quiet for a little while.
               </p>
             </div>
 
             <p className="max-w-[400px] text-[12px] leading-6 text-[#998d7b]">
-              Only if you want to, too. No pressure, sweetheart — I just wanted to tell you how much I'd love to kiss you.
+              Would you like that too, love? Only if your heart says yes. I want that kiss to be something we both wish for.
             </p>
 
             {!answer ? (
@@ -67,27 +67,27 @@ export default function RupaInvitation() {
                   onClick={() => setAnswer("yes")}
                   className="inline-flex h-11 items-center justify-center gap-2 rounded-[6px] border border-[#d9bd86] bg-linear-to-r from-[#b18d53] to-[#e0c58e] px-7 text-[12px] font-semibold tracking-wide text-[#17130d] transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#e0c58e]/50 focus:ring-offset-2 focus:ring-offset-[#11100e]"
                 >
-                  <span aria-hidden="true">♡</span> Yes, kiss me
+                  <span aria-hidden="true">♡</span> Come closer… yes ♡
                 </button>
                 <button
                   type="button"
                   onClick={() => setAnswer("later")}
                   className="inline-flex h-11 items-center justify-center rounded-[6px] border border-[#6e6049] bg-transparent px-6 text-[12px] font-medium text-[#d0c2aa] transition hover:border-[#c9a96e] hover:bg-[#c9a96e]/[0.07] focus:outline-none focus:ring-2 focus:ring-[#c9a96e]/40 focus:ring-offset-2 focus:ring-offset-[#11100e]"
                 >
-                  Not right now
+                  Let’s save it for later
                 </button>
               </div>
             ) : (
               <div role="status" aria-live="polite" className="mt-7 w-full border border-[#c9a96e]/35 bg-[#c9a96e]/[0.07] px-5 py-5">
                 {answer === "yes" ? (
                   <>
-                    <p className="font-serif text-2xl text-[#e2c58f]">Then come a little closer, my love. ♡</p>
-                    <p className="mt-2 text-[12px] leading-6 text-[#c7b9a2]">I really want to kiss you. Let's share that moment whenever we're both ready.</p>
+                    <p className="font-serif text-2xl text-[#e2c58f]">Then I'm wishing I could hold you close right now. ♡</p>
+                    <p className="mt-2 text-[12px] leading-6 text-[#c7b9a2]">One hug, one lingering look, and the sweetest kiss — whenever we're together and both want it.</p>
                   </>
                 ) : (
                   <>
-                    <p className="font-serif text-2xl text-[#e2c58f]">Of course, sweetheart. ♡</p>
-                    <p className="mt-2 text-[12px] leading-6 text-[#c7b9a2]">I'll wait for whenever you feel like it. Your comfort and your smile mean more to me than a kiss.</p>
+                    <p className="font-serif text-2xl text-[#e2c58f]">Of course, my love. ♡</p>
+                    <p className="mt-2 text-[12px] leading-6 text-[#c7b9a2]">I'll keep that little wish tucked away until the moment feels right for you. Your smile comes first, always.</p>
                   </>
                 )}
                 <button type="button" onClick={() => setAnswer(null)} className="mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d2b77f] underline decoration-[#8e744b] underline-offset-4 hover:text-[#f0dfb8]">
