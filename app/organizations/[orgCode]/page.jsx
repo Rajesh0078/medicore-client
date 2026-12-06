@@ -27,7 +27,18 @@ async function OrganizationContent({ orgCode }) {
   return <OrganizationWorkspace organization={organization} />;
 }
 
-export default async function OrganizationPage({ params }) {
+async function OrganizationRouteContent({ params }) {
   const { orgCode } = await params;
-  return <><AdminHeader organizationWorkspace /><Suspense fallback={<div className="min-h-screen bg-slate-100 px-5 pt-24 text-xs text-slate-600">Loading organization…</div>}><OrganizationContent orgCode={orgCode} /></Suspense></>;
+  return <OrganizationContent orgCode={orgCode} />;
+}
+
+export default function OrganizationPage({ params }) {
+  return (
+    <>
+      <AdminHeader organizationWorkspace />
+      <Suspense fallback={<div className="min-h-screen bg-slate-100 px-5 pt-24 text-xs text-slate-600">Loading organization…</div>}>
+        <OrganizationRouteContent params={params} />
+      </Suspense>
+    </>
+  );
 }
