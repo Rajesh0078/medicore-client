@@ -159,7 +159,7 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
           <h1>{title}</h1>
           <h3>{description}</h3>
         </div>
-      </div>
+      </div>}
       {!organizationWorkspace && <div className='hidden xl:flex justify-between items-end'>
         <div className='flex gap-5'>
           {
