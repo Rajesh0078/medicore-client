@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import Link from "next/link";
 import DataTable from "@/components/Admin/DataTable";
 import { Building02Icon, CheckmarkCircle02Icon, Clock01Icon, CancelCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -99,7 +100,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
             {row._name.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="max-w-56 truncate text-xs font-semibold text-slate-800">{row._name}</p>
+            <Link href={row._code !== "—" ? `/organizations/${encodeURIComponent(row._code)}` : "#"} className="max-w-56 truncate text-xs font-semibold text-slate-800 hover:text-primary-light hover:underline">{row._name}</Link>
             <p className="mt-0.5 max-w-56 truncate text-[10px] text-slate-600">{row._legalName}</p>
             <p className="mt-0.5 text-[10px] font-medium tracking-wide text-slate-500">{row._code}</p>
           </div>
