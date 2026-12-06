@@ -26,7 +26,7 @@ const extractOrganizations = (response) => {
 const getCode = (organization) =>
   organization?.organization_code ?? organization?.code ?? organization?.slug;
 
-function OrganizationLoadError({ message }) {
+function OrganizationLoadError({ message, orgCode }) {
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-slate-100 px-4 py-10 sm:px-6">
       <section
@@ -53,10 +53,10 @@ function OrganizationLoadError({ message }) {
             Back to organizations
           </Link>
           <Link
-            href="/admin/organizations"
+            href={`/organizations/${encodeURIComponent(orgCode)}`}
             className="inline-flex h-8 items-center rounded-[6px] bg-primary-light px-3 text-xs font-medium text-white hover:opacity-90"
           >
-            Return to organization list
+            Retry
           </Link>
         </div>
       </section>
@@ -74,12 +74,13 @@ async function OrganizationContent({ orgCode }) {
     });
   } catch (error) {
     console.error("Unable to load organization workspace:", error);
-    return <OrganizationLoadError message={error instanceof Error ? error.message : null} />;
+    return <OrganizationLoadError orgCode={orgCode} message={error instanceof Error ? error.message : null} />;
   }
 
   if (response?.success === false) {
     return (
       <OrganizationLoadError
+        orgCode={orgCode}
         message={response?.message || "The organizations API returned an unsuccessful response."}
       />
     );
