@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { loginAction } from "@/lib/actions/admin/loginAction";
@@ -11,7 +11,8 @@ import { EyeOffIcon, ShieldCheckIcon, ViewIcon } from "@hugeicons/core-free-icon
 const Login = () => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [canShow, setCanShow] = useState(false)
+  const [canShow, setCanShow] = useState(false);
+  const [ip, setIp] = useState('');
 
   const {
     register,
@@ -26,8 +27,12 @@ const Login = () => {
   });
 
   const onSubmit = (data) => {
+    const payload = {
+      ...data,
+      ip
+    }
     startTransition(async () => {
-      const result = await loginAction(data);
+      const result = await loginAction(payload);
       if (result.success) {
         router.replace("/admin/overview");
       } else {
@@ -37,6 +42,16 @@ const Login = () => {
       }
     });
   };
+
+
+  useEffect(() => {
+    const fetchIp = async () => {
+      const response = await fetch('https://api.ipify.org?format=jsonp?callback=?');
+      const ipAddress = await response.text()
+      setIp(ipAddress)
+    }
+    fetchIp()
+  }, [])
 
   return (
     <div className="flex items-center justify-center flex-col h-full">

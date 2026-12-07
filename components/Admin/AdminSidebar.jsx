@@ -32,10 +32,6 @@ const AdminSidebar = () => {
   const [logoutError, setLogoutError] = useState('');
 
   useEffect(() => {
-    setExpandedSection(activeSection);
-  }, [activeSection]);
-
-  useEffect(() => {
     if (!isOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event) => {
@@ -84,7 +80,7 @@ const AdminSidebar = () => {
       </button>
 
       {isOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[9999] flex">
+        <div className="fixed inset-0 z-9999 flex">
           <button
             type="button"
             aria-label="Close navigation overlay"
@@ -100,11 +96,11 @@ const AdminSidebar = () => {
             aria-label="MediCore admin navigation"
             className="relative z-10 flex h-full w-[min(88vw,340px)] flex-col border-r border-slate-200 bg-white text-slate-800 shadow-xl animate-in slide-in-from-left duration-200"
           >
-            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
+            <div className="flex h-19 shrink-0 items-center justify-between border-b border-slate-100 px-5">
               <Link href="/admin/overview" onClick={closeMenu} className="flex items-center gap-3">
                 <span aria-hidden="true" className="relative inline-block h-9 w-9 shrink-0">
                   <span className="absolute inset-0 rounded-full bg-primary" />
-                  <span className="absolute left-[7px] top-[2px] h-[31px] w-[31px] rounded-full border-[5px] border-white bg-transparent" />
+                  <span className="absolute left-1.75 top-0.5 h-7.75 w-7.75 rounded-full border-[5px] border-white bg-transparent" />
                 </span>
                 <span>
                   <span className="block text-[16px] font-bold leading-5 tracking-tight text-slate-900">MediCore</span>
@@ -163,7 +159,7 @@ const AdminSidebar = () => {
                       </div>
 
                       {isExpanded && subLinks.length > 0 && (
-                        <div className="mb-2 ml-[25px] mt-1 space-y-0.5 border-l border-slate-200 py-1 pl-4">
+                        <div className="mb-2 ml-6.25 mt-1 space-y-0.5 border-l border-slate-200 py-1 pl-4">
                           {subLinks.map((subLink) => {
                             const isSubActive = pathname === subLink.path;
                             return (
