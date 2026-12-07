@@ -219,8 +219,7 @@ body {
 
 button,
 input,
-textarea,
-select {
+textarea{
   font: inherit;
   cursor: pointer !important;
 }
@@ -238,5 +237,5 @@ h3 {
 }
 
 input {
-  @apply mt-1 w-full rounded-[6px] border border-header-muted focus:border-primary-light/60 px-3 py-1 text-sm outline-none transition-colors placeholder:text-slate-400 placeholder:text-xs;
+  @apply w-full rounded-[6px] border border-header-muted focus:border-primary-light/60 px-3 py-1 text-sm outline-none transition-colors placeholder:text-slate-400 placeholder:text-xs;
 }

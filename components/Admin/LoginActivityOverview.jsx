@@ -85,19 +85,19 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
               {pagination?.total ?? initialItems.length} recorded login attempts
             </p>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex items-center flex-col gap-2 sm:flex-row">
             <input
               value={search}
               onChange={(event) => { setSearch(event.target.value); setPage(1); }}
               placeholder="Search email, IP, device..."
               aria-label="Search login activity"
-              className="h-9 min-w-0 rounded-[6px] border border-header-muted px-3 text-[12px] text-slate-700 outline-none focus:border-primary-light sm:w-[250px]"
+              className="h-8! min-w-0 rounded-[6px] border border-header-muted px-3 text-[12px] text-slate-700 outline-none focus:border-primary-light sm:w-62.5"
             />
             <select
               value={status}
               onChange={(event) => { setStatus(event.target.value); setPage(1); }}
               aria-label="Filter by login status"
-              className="h-9 rounded-[6px] border border-header-muted bg-white px-3 text-[12px] text-slate-700 outline-none focus:border-primary-light"
+              className="h-8! rounded-[6px] border border-header-muted bg-white px-3 text-[12px] text-slate-700 outline-none focus:border-primary-light"
             >
               <option value="ALL">All statuses</option>
               <option value="SUCCESS">Successful</option>
@@ -107,7 +107,7 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[920px] border-collapse text-left">
+          <table className="w-full min-w-230 border-collapse text-left">
             <thead>
               <tr className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-700">
                 <th className="px-4 py-3">Account</th>
