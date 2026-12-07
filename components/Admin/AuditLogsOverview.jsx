@@ -79,6 +79,32 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
     return !Number.isNaN(date.getTime()) && (!latest || date > latest) ? date : latest;
   }, null);
 
+  const moduleBreakdown = useMemo(() => {
+    const counts = logs.reduce((result, log) => {
+      const key = log.module || "Unspecified";
+      result[key] = (result[key] || 0) + 1;
+      return result;
+    }, {});
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  }, [logs]);
+  const actorBreakdown = useMemo(() => {
+    const counts = logs.reduce((result, log) => {
+      const key = log.actor_type || "Unknown";
+      result[key] = (result[key] || 0) + 1;
+      return result;
+    }, {});
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  }, [logs]);
+  const severityBreakdown = useMemo(() => {
+    const counts = logs.reduce((result, log) => {
+      const key = (log.severity || "INFO").toUpperCase();
+      result[key] = (result[key] || 0) + 1;
+      return result;
+    }, {});
+    return ["INFO", "WARNING", "MEDIUM", "HIGH", "CRITICAL"].map((key) => [key, counts[key] || 0]).filter(([, count]) => count > 0);
+  }, [logs]);
+  const distributionMax = Math.max(1, ...moduleBreakdown.map(([, count]) => count), ...actorBreakdown.map(([, count]) => count));
+
   const resetFilters = () => {
     setQuery(""); setModuleFilter("all"); setSeverityFilter("all"); setStatusFilter("all"); setPage(1);
   };
@@ -121,6 +147,66 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
             <div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${successRate}%` }} /></div>
           </div>
           <p className="self-end text-[10px] text-slate-400">Summary metrics are calculated from the records currently fetched by this page.</p>
+        </div>
+      </section>
+
+      <section className="grid gap-3 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.9fr)]">
+        <div className="rounded-[7px] border border-header-muted bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-[13px] font-semibold text-slate-900">Activity distribution</h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">Where recorded activity is occurring across the platform</p>
+            </div>
+            <span className="rounded-[5px] border border-slate-200 bg-slate-50 px-2 py-1 text-[9px] font-medium text-slate-500">Loaded records</span>
+          </div>
+          {moduleBreakdown.length ? <div className="mt-4 space-y-3">
+            {moduleBreakdown.map(([module, count]) => <div key={module}>
+              <div className="mb-1 flex items-center justify-between gap-3 text-[10px]">
+                <span className="truncate font-medium text-slate-700">{module}</span>
+                <span className="shrink-0 tabular-nums text-slate-500">{count} <span className="text-slate-400">events</span></span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#4169c8]" style={{ width: `${(count / distributionMax) * 100}%` }} /></div>
+            </div>)}
+          </div> : <p className="mt-4 rounded-[6px] bg-slate-50 px-3 py-5 text-center text-[11px] text-slate-500">Module activity will appear when audit events are available.</p>}
+          <p className="mt-3 border-t border-slate-100 pt-2.5 text-[10px] leading-4 text-slate-400">This view summarizes the records loaded on this page, not the complete historical dataset.</p>
+        </div>
+
+        <div className="space-y-3">
+          <div className="rounded-[7px] border border-header-muted bg-white p-4">
+            <h2 className="text-[13px] font-semibold text-slate-900">Who is generating activity?</h2>
+            <p className="mt-0.5 text-[11px] text-slate-500">Breakdown by recorded actor type</p>
+            {actorBreakdown.length ? <div className="mt-3 space-y-2.5">
+              {actorBreakdown.map(([actor, count]) => <div key={actor} className="flex items-center justify-between gap-3 text-[10px]">
+                <span className="truncate font-medium text-slate-700">{actor}</span>
+                <span className="tabular-nums text-slate-600">{count} <span className="text-slate-400">events</span></span>
+              </div>)}
+            </div> : <p className="mt-3 text-[11px] text-slate-500">Actor information is not available yet.</p>}
+          </div>
+
+          <div className="rounded-[7px] border border-header-muted bg-white p-4">
+            <h2 className="text-[13px] font-semibold text-slate-900">Severity classification</h2>
+            <p className="mt-0.5 text-[11px] text-slate-500">How events are categorized for review</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {severityBreakdown.length ? severityBreakdown.map(([severity, count]) => <span key={severity} className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-1 text-[9px] font-semibold ${severityClass(severity)} ${["HIGH", "CRITICAL"].includes(severity) ? "border-rose-100 bg-rose-50" : ["WARNING", "MEDIUM"].includes(severity) ? "border-amber-100 bg-amber-50" : "border-slate-200 bg-slate-50"}`}>{severity}<span className="tabular-nums opacity-75">{count}</span></span>) : <span className="text-[11px] text-slate-500">No severity classifications available.</span>}
+            </div>
+            <p className="mt-3 text-[10px] leading-4 text-slate-400">Severity indicates the review priority assigned to an event; it does not by itself confirm a security incident.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-[7px] border border-header-muted bg-white p-4">
+        <div className="flex items-start gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#edf2ff] text-[11px] font-bold text-primary">i</span>
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-semibold text-slate-900">Understanding the audit trail</h2>
+            <p className="mt-0.5 text-[11px] leading-5 text-slate-500">Each entry captures who performed an action, what area of the platform it affected, the result, and the request context available at the time.</p>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div><p className="text-[10px] font-semibold text-slate-800">Actor & role</p><p className="mt-1 text-[10px] leading-4 text-slate-500">Identifies the actor category and role associated with the recorded action.</p></div>
+          <div><p className="text-[10px] font-semibold text-slate-800">Module & resource</p><p className="mt-1 text-[10px] leading-4 text-slate-500">Shows the platform area and the resource type or identifier affected.</p></div>
+          <div><p className="text-[10px] font-semibold text-slate-800">Status & severity</p><p className="mt-1 text-[10px] leading-4 text-slate-500">Separates the event outcome from its assigned review classification.</p></div>
+          <div><p className="text-[10px] font-semibold text-slate-800">Request context</p><p className="mt-1 text-[10px] leading-4 text-slate-500">Includes available IP, request ID, event ID and before/after values.</p></div>
         </div>
       </section>
 
