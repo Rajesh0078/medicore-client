@@ -112,15 +112,14 @@ const AdminSidebar = () => {
                   const isActive = activeSection === item.path;
                   const isExpanded = expandedSection === item.path;
                   const subLinks = (HEADER_LINKS[item.path] || []).filter((link) => link.isSubLink);
-                  const landingPath = subLinks[0]?.path || item.path;
 
                   return (
                     <section key={item.path}>
                       <div className={`flex items-center gap-1 rounded-[7px] p-1 transition-colors ${isActive ? 'bg-[#f0f4ff]' : 'hover:bg-slate-50'}`}>
-                        <Link
-                          href={landingPath}
-                          onClick={closeMenu}
-                          aria-current={isActive ? 'page' : undefined}
+                        <button
+                          type="button"
+                          onClick={() => setExpandedSection(isExpanded ? '' : item.path)}
+                          aria-expanded={isExpanded}
                           className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[6px] px-2.5 text-left text-[13px] transition-colors ${isActive ? 'font-semibold text-primary' : 'font-medium text-slate-700 hover:text-slate-950'}`}
                         >
                           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[9px] font-bold tracking-wide ${isActive ? 'bg-white text-primary' : 'bg-slate-100 text-slate-500'}`}>
@@ -128,7 +127,7 @@ const AdminSidebar = () => {
                           </span>
                           <span className="min-w-0 flex-1 truncate">{item.name}</span>
                           {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
-                        </Link>
+                        </button>
 
                         {subLinks.length > 0 && (
                           <button
