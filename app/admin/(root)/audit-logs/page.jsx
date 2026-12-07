@@ -5,9 +5,8 @@ import { apiRoutes } from "@/lib/api/apiRoutes";
 
 const AuditLogsPage = async () => {
   try {
-    const response = await apiFetch(apiRoutes["get-audit-logs"], {
+    const response = await apiFetch(`${apiRoutes["get-audit-logs"]}?page=1&page_size=100`, {
       method: "GET",
-      next: { revalidate: 0 },
     });
 
     return (
