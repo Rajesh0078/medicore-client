@@ -43,7 +43,6 @@ const Login = () => {
     });
   };
 
-
   useEffect(() => {
     const fetchIp = async () => {
       const response = await fetch('https://api.ipify.org?format=jsonp?callback=?');
