@@ -98,14 +98,14 @@ export default function OrganizationWorkspace({ organization }) {
         </div>
       </section> */}
 
-      <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4  sm:px-5">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
         <nav aria-label="Organization sections" className="flex gap-1 overflow-x-auto rounded-[6px] border border-header-muted bg-white p-1">
           {tabs.map(([key, title]) => <Link key={key} href={key === "overview" ? `/organizations/${encodeURIComponent(code)}` : `/organizations/${encodeURIComponent(code)}?tab=${key}`} aria-current={activeTab === key ? "page" : undefined} className={`shrink-0 rounded-[6px] px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key ? "bg-primary-light text-white" : "text-slate-700 hover:bg-slate-100"}`}>{title}</Link>)}
         </nav>
 
         {activeTab === "overview" ? <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((item) => <section key={item.title} className={`flex min-h-[92px] items-center justify-between gap-3 rounded-[6px] border border-header-muted border-l-[3px] bg-white px-4 py-3 ${item.accent}`}><div className="min-w-0"><p className="text-xs font-semibold text-slate-700">{item.title}</p><p className="mt-1 truncate text-xl font-semibold text-slate-900">{item.count ?? "—"}</p><p className="mt-1 text-[10px] text-slate-500">{item.note}</p></div><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] ${item.tone}`}><HugeiconsIcon icon={item.icon} size={22} /></span></section>)}
+            {stats.map((item) => <section key={item.title} className={`flex min-h-23 items-center justify-between gap-3 rounded-[6px] border border-header-muted border-l-[3px] bg-white px-4 py-3 ${item.accent}`}><div className="min-w-0"><p className="text-xs font-semibold text-slate-700">{item.title}</p><p className="mt-1 truncate text-xl font-semibold text-slate-900">{item.count ?? "—"}</p><p className="mt-1 text-[10px] text-slate-500">{item.note}</p></div><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] ${item.tone}`}><HugeiconsIcon icon={item.icon} size={22} /></span></section>)}
           </div>
           <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
             <Panel title="Organization details" className="xl:col-span-4" action={<Link href={`/organizations/${encodeURIComponent(code)}?tab=details`} className="text-[11px] font-semibold text-primary-light">View details →</Link>}>
