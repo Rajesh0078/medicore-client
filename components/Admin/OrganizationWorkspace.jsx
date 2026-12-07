@@ -81,7 +81,7 @@ export default function OrganizationWorkspace({ organization }) {
 
   return (
     <div className="min-h-screen bg-slate-100">
-      <section className="bg-primary-gradient px-4 pb-5 pt-20 text-white sm:px-6 xl:pt-20">
+      {/* <section className="bg-primary-gradient px-4 pb-5 pt-20 text-white sm:px-6 xl:pt-20">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/admin/organizations" aria-label="Back to organizations" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-header-border bg-header-glass text-white hover:bg-header-glass-hover"><span aria-hidden="true">←</span></Link>
@@ -96,9 +96,9 @@ export default function OrganizationWorkspace({ organization }) {
             <Link href={`/organizations/${encodeURIComponent(code)}?tab=subscription`} className="flex h-9 items-center rounded-[6px] border border-header-border bg-white px-3 text-xs font-semibold text-primary">Manage Subscription</Link>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-4 sm:px-5">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4  sm:px-5">
         <nav aria-label="Organization sections" className="flex gap-1 overflow-x-auto rounded-[6px] border border-header-muted bg-white p-1">
           {tabs.map(([key, title]) => <Link key={key} href={key === "overview" ? `/organizations/${encodeURIComponent(code)}` : `/organizations/${encodeURIComponent(code)}?tab=${key}`} aria-current={activeTab === key ? "page" : undefined} className={`shrink-0 rounded-[6px] px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key ? "bg-primary-light text-white" : "text-slate-700 hover:bg-slate-100"}`}>{title}</Link>)}
         </nav>
@@ -125,8 +125,8 @@ export default function OrganizationWorkspace({ organization }) {
           </div>
         </> : <Panel title={tabs.find(([key]) => key === activeTab)?.[1] || "Organization"}><>
           {activeTab === "details" ? <dl className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-3">{detailRows.map(([k, v]) => <div key={k} className="border-b border-slate-100 py-3"><dt className="text-[11px] text-slate-500">{k}</dt><dd className="mt-1 text-xs font-medium text-slate-800">{v || "—"}</dd></div>)}</dl>
-          : Array.isArray(list) && list.length ? <div className="divide-y divide-slate-100">{list.map((entry, i) => <div key={value(entry, "id", "user_id", "facility_id") ?? i} className="flex items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold text-slate-800">{value(entry, "name", "display_name", "full_name", "email") || "Record"}</p><p className="mt-1 text-[11px] text-slate-500">{label(value(entry, "facility_type", "role", "status"))}</p></div><span className="text-[10px] text-slate-500">{value(entry, "email", "code") || ""}</span></div>)}</div>
-          : <Empty title={`${tabs.find(([key]) => key === activeTab)?.[1] || "Section"} data is not available yet`} detail="This section is ready for its organization-scoped API integration. No placeholder records are being displayed." />}
+            : Array.isArray(list) && list.length ? <div className="divide-y divide-slate-100">{list.map((entry, i) => <div key={value(entry, "id", "user_id", "facility_id") ?? i} className="flex items-center justify-between gap-3 py-3"><div><p className="text-xs font-semibold text-slate-800">{value(entry, "name", "display_name", "full_name", "email") || "Record"}</p><p className="mt-1 text-[11px] text-slate-500">{label(value(entry, "facility_type", "role", "status"))}</p></div><span className="text-[10px] text-slate-500">{value(entry, "email", "code") || ""}</span></div>)}</div>
+              : <Empty title={`${tabs.find(([key]) => key === activeTab)?.[1] || "Section"} data is not available yet`} detail="This section is ready for its organization-scoped API integration. No placeholder records are being displayed." />}
         </></Panel>}
       </main>
     </div>
