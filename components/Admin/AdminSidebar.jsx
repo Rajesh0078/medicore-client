@@ -27,6 +27,8 @@ const AdminSidebar = () => {
   ) || '/admin/overview';
   const [isOpen, setIsOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState(activeSection);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
   useEffect(() => {
     setExpandedSection(activeSection);
@@ -34,34 +36,36 @@ const AdminSidebar = () => {
 
   useEffect(() => {
     if (!isOpen) return undefined;
-
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape' && !isLoggingOut) setIsOpen(false);
     };
-
     document.addEventListener('keydown', closeOnEscape);
     document.body.style.overflow = 'hidden';
-
     return () => {
       document.removeEventListener('keydown', closeOnEscape);
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen]);
+  }, [isOpen, isLoggingOut]);
 
   const closeMenu = () => setIsOpen(false);
 
   const handleLogout = async () => {
-    try {
-      closeMenu();
-      const result = await logoutAction();
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setLogoutError('');
 
-      if (result?.success) {
-        // Force a new document request so the proxy evaluates the cleared cookie.
-        window.location.replace('/admin/login');
+    try {
+      const result = await logoutAction();
+      if (!result?.success) {
+        throw new Error(result?.message || 'Unable to sign out. Please try again.');
       }
+      // Use a new document request so the admin proxy sees the expired cookie.
+      window.location.assign('/admin/login');
     } catch (error) {
       console.error('Logout failed:', error);
+      setLogoutError(error instanceof Error ? error.message : 'Unable to sign out. Please try again.');
+      setIsLoggingOut(false);
     }
   };
 
@@ -84,7 +88,8 @@ const AdminSidebar = () => {
             type="button"
             aria-label="Close navigation overlay"
             onClick={closeMenu}
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+            disabled={isLoggingOut}
+            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px] disabled:cursor-wait"
           />
 
           <aside
@@ -109,8 +114,9 @@ const AdminSidebar = () => {
               <button
                 type="button"
                 onClick={closeMenu}
+                disabled={isLoggingOut}
                 aria-label="Close admin navigation"
-                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50"
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={19} />
               </button>
@@ -137,9 +143,7 @@ const AdminSidebar = () => {
                           aria-expanded={isExpanded}
                           className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[6px] px-2.5 text-left text-[13px] transition-colors ${isActive ? 'font-semibold text-primary' : 'font-medium text-slate-700 hover:text-slate-950'}`}
                         >
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[9px] font-bold tracking-wide ${isActive ? 'bg-white text-primary' : 'bg-slate-100 text-slate-500'}`}>
-                            {item.mark}
-                          </span>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[9px] font-bold tracking-wide ${isActive ? 'bg-white text-primary' : 'bg-slate-100 text-slate-500'}`}>{item.mark}</span>
                           <span className="min-w-0 flex-1 truncate">{item.name}</span>
                           {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
                         </button>
@@ -189,13 +193,15 @@ const AdminSidebar = () => {
                   <span className="mt-0.5 block text-[10px] text-slate-400">Platform administration</span>
                 </span>
               </div>
+              {logoutError && <p role="alert" className="mt-2 text-[11px] text-red-600">{logoutError}</p>}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-3 flex min-h-10 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[13px] font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                disabled={isLoggingOut}
+                className="mt-3 flex min-h-10 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[13px] font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-wait disabled:opacity-60"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-slate-100 text-[11px] font-semibold">↪</span>
-                Logout
+                <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-slate-100 text-[11px] font-semibold">{isLoggingOut ? '…' : '↪'}</span>
+                {isLoggingOut ? 'Signing out…' : 'Logout'}
               </button>
             </div>
           </aside>
