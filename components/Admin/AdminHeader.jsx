@@ -4,8 +4,7 @@ import { Bell, CorporateIcon, Search, SparklesIcon } from '@hugeicons/core-free-
 import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useState, useTransition } from 'react';
-import { logoutAction } from '@/lib/actions/admin/logoutAction';
+import React, { useState } from 'react';
 import AdminSidebar from './AdminSidebar';
 
 const LINKS = [
@@ -24,15 +23,6 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
   const router = useRouter();
 
   const [isExporting, setIsExporting] = useState(false);
-  const [isLoggingOut, startLogout] = useTransition();
-
-  const handleLogout = () => {
-    startLogout(async () => {
-      await logoutAction();
-      router.replace('/admin/login');
-      router.refresh();
-    });
-  };
 
   const handleHeaderAction = async (action) => {
     switch (action) {
@@ -154,14 +144,6 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
           </button>
           <button>
             <HugeiconsIcon icon={Bell} className='h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full' />
-          </button>
-          <button
-            type='button'
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className='h-8 ml-1 px-3 text-white text-xs font-medium flex gap-1 justify-center items-center border border-header-border bg-header-glass rounded-[6px] disabled:opacity-60'
-          >
-            {isLoggingOut ? 'Signing out...' : 'Sign out'}
           </button>
           <button className='h-8 w-8 ml-2 xl:ml-0 sm:w-auto sm:px-4 text-primary text-xs font-medium flex gap-1 justify-center items-center bg-white rounded-full'>
             <HugeiconsIcon icon={SparklesIcon} size={17} className='' />
