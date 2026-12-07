@@ -101,7 +101,7 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
           </div>
           <div className="min-w-0">
             {row._code && row._code !== "—" && row._code.trim() ? (
-              <Link href={`/organizations/${encodeURIComponent(row._code.trim())}`} className="max-w-56 truncate text-xs font-semibold text-slate-800 hover:text-primary-light hover:underline" aria-label={`Open ${row._name} workspace`}>{row._name}</Link>
+              <Link href={`/admin/organizations/${encodeURIComponent(row._code.trim().toLowerCase())}`} className="max-w-56 truncate text-xs font-semibold text-slate-800 hover:text-primary-light hover:underline" aria-label={`Open ${row._name} workspace`}>{row._name}</Link>
             ) : (
               <span className="max-w-56 truncate text-xs font-semibold text-slate-800" title="Organization workspace is unavailable because no organization code is provided">{row._name}</span>
             )}

@@ -52,7 +52,7 @@ function OrganizationLoadError({ message, orgCode }) {
             Back to organizations
           </Link>
           <Link
-            href={`/organizations/${encodeURIComponent(orgCode)}`}
+            href={`/admin/organizations/${encodeURIComponent(String(orgCode ?? "").toLowerCase())}`}
             className="inline-flex h-8 items-center rounded-[6px] bg-primary-light px-3 text-xs font-medium text-white hover:opacity-90"
           >
             Retry
