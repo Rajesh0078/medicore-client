@@ -9,14 +9,14 @@ import { createPortal } from 'react-dom';
 import { HEADER_LINKS } from '@/lib/constants/adminNavigation';
 
 const NAV_ITEMS = [
-  { name: 'Overview', path: '/admin/overview' },
-  { name: 'Organizations', path: '/admin/organizations' },
-  { name: 'Facilities', path: '/admin/facilities' },
-  { name: 'Users', path: '/admin/users' },
-  { name: 'Roles & Permissions', path: '/admin/roles-permissions' },
-  { name: 'Subscription Plans', path: '/admin/plans' },
-  { name: 'Settings', path: '/admin/settings' },
-  { name: 'Audit Logs', path: '/admin/audit-logs' },
+  { name: 'Overview', path: '/admin/overview', mark: 'OV' },
+  { name: 'Organizations', path: '/admin/organizations', mark: 'OR' },
+  { name: 'Facilities', path: '/admin/facilities', mark: 'FA' },
+  { name: 'Users', path: '/admin/users', mark: 'US' },
+  { name: 'Roles & Permissions', path: '/admin/roles-permissions', mark: 'RP' },
+  { name: 'Subscription Plans', path: '/admin/plans', mark: 'PL' },
+  { name: 'Settings', path: '/admin/settings', mark: 'ST' },
+  { name: 'Audit Logs', path: '/admin/audit-logs', mark: 'AL' },
 ];
 
 const AdminSidebar = () => {
@@ -32,17 +32,23 @@ const AdminSidebar = () => {
   }, [activeSection]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setIsOpen(false);
     };
+
     document.addEventListener('keydown', closeOnEscape);
     document.body.style.overflow = 'hidden';
+
     return () => {
       document.removeEventListener('keydown', closeOnEscape);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
+
+  const closeMenu = () => setIsOpen(false);
 
   return (
     <div className="xl:hidden mr-2">
@@ -51,70 +57,103 @@ const AdminSidebar = () => {
         onClick={() => setIsOpen(true)}
         aria-label="Open admin navigation"
         aria-expanded={isOpen}
-        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-header-border bg-header-glass text-white transition-colors hover:bg-white/15"
+        aria-controls="admin-mobile-navigation"
+        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-header-border bg-header-glass text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >
-        <HugeiconsIcon icon={Menu01Icon} size={22} />
+        <HugeiconsIcon icon={Menu01Icon} size={21} />
       </button>
 
       {isOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[9999] flex">
           <button
             type="button"
-            aria-label="Close navigation"
-            onClick={() => setIsOpen(false)}
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+            aria-label="Close navigation overlay"
+            onClick={closeMenu}
+            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
           />
-          <aside className="relative z-10 flex h-full w-[min(88vw,340px)] flex-col border-r border-slate-200 bg-white text-slate-800 shadow-2xl">
-            <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-slate-200 px-5">
-              <Link href="/admin/overview" onClick={() => setIsOpen(false)} className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="relative inline-block h-8 w-8 shrink-0">
-                  <span className="absolute h-8 w-8 rounded-full bg-primary" />
-                  <span className="absolute left-1.5 top-0.5 h-7 w-7 rounded-full border-5 border-white bg-transparent" />
+
+          <aside
+            id="admin-mobile-navigation"
+            role="dialog"
+            aria-modal="true"
+            aria-label="MediCore admin navigation"
+            className="relative z-10 flex h-full w-[min(88vw,340px)] flex-col border-r border-slate-200 bg-white text-slate-800 shadow-xl animate-in slide-in-from-left duration-200"
+          >
+            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-slate-100 px-5">
+              <Link href="/admin/overview" onClick={closeMenu} className="flex items-center gap-3">
+                <span aria-hidden="true" className="relative inline-block h-9 w-9 shrink-0">
+                  <span className="absolute inset-0 rounded-full bg-primary" />
+                  <span className="absolute left-[7px] top-[2px] h-[31px] w-[31px] rounded-full border-[5px] border-white bg-transparent" />
                 </span>
-                <span className="text-[17px] font-bold tracking-tight text-slate-900">MediCore</span>
+                <span>
+                  <span className="block text-[16px] font-bold leading-5 tracking-tight text-slate-900">MediCore</span>
+                  <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">Platform console</span>
+                </span>
               </Link>
+
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={closeMenu}
                 aria-label="Close admin navigation"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
               >
-                <HugeiconsIcon icon={Cancel01Icon} size={20} />
+                <HugeiconsIcon icon={Cancel01Icon} size={19} />
               </button>
             </div>
 
-            <nav aria-label="Admin navigation" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+            <div className="px-5 pb-2 pt-5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Workspace</p>
+              <p className="mt-1 text-[12px] text-slate-500">Manage your healthcare platform</p>
+            </div>
+
+            <nav aria-label="Admin navigation" className="min-h-0 flex-1 overflow-y-auto px-3 pb-5 pt-2">
               <div className="space-y-1">
                 {NAV_ITEMS.map((item) => {
                   const isActive = activeSection === item.path;
                   const isExpanded = expandedSection === item.path;
                   const subLinks = (HEADER_LINKS[item.path] || []).filter((link) => link.isSubLink);
+                  const landingPath = subLinks[0]?.path || item.path;
 
                   return (
-                    <div key={item.path}>
-                      <div className={`flex items-center rounded-[6px] transition-colors ${isActive ? 'bg-[#eef3ff]' : 'hover:bg-slate-50'}`}>
-                        <button
-                          type="button"
-                          onClick={() => setExpandedSection(isExpanded ? '' : item.path)}
-                          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${item.name} links`}
-                          aria-expanded={isExpanded}
-                          className={`flex min-h-10 min-w-0 flex-1 items-center justify-between px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${isActive ? 'text-primary' : 'text-slate-700'}`}
+                    <section key={item.path}>
+                      <div className={`flex items-center gap-1 rounded-[7px] p-1 transition-colors ${isActive ? 'bg-[#f0f4ff]' : 'hover:bg-slate-50'}`}>
+                        <Link
+                          href={landingPath}
+                          onClick={closeMenu}
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[6px] px-2.5 text-left text-[13px] transition-colors ${isActive ? 'font-semibold text-primary' : 'font-medium text-slate-700 hover:text-slate-950'}`}
                         >
-                          <span>{item.name}</span>
-                          <HugeiconsIcon icon={ArrowDown01Icon} size={16} className={`ml-3 shrink-0 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-                        </button>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[9px] font-bold tracking-wide ${isActive ? 'bg-white text-primary' : 'bg-slate-100 text-slate-500'}`}>
+                            {item.mark}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{item.name}</span>
+                          {isActive && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}
+                        </Link>
+
+                        {subLinks.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedSection(isExpanded ? '' : item.path)}
+                            aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${item.name} links`}
+                            aria-expanded={isExpanded}
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                          >
+                            <HugeiconsIcon icon={ArrowDown01Icon} size={16} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+                        )}
                       </div>
 
                       {isExpanded && subLinks.length > 0 && (
-                        <div className="ml-3 mt-1 space-y-0.5 border-l border-slate-200 pb-2 pl-3">
+                        <div className="mb-2 ml-[25px] mt-1 space-y-0.5 border-l border-slate-200 py-1 pl-4">
                           {subLinks.map((subLink) => {
                             const isSubActive = pathname === subLink.path;
                             return (
                               <Link
                                 key={subLink.path}
                                 href={subLink.path}
-                                onClick={() => setIsOpen(false)}
-                                className={`block rounded-[6px] px-3 py-2 text-[12px] transition-colors ${isSubActive ? 'bg-[#eef3ff] font-semibold text-primary' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                                onClick={closeMenu}
+                                aria-current={isSubActive ? 'page' : undefined}
+                                className={`block rounded-[6px] px-3 py-2.5 text-[12px] transition-colors ${isSubActive ? 'bg-[#eef3ff] font-semibold text-primary' : 'font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}
                               >
                                 {subLink.name}
                               </Link>
@@ -122,12 +161,21 @@ const AdminSidebar = () => {
                           })}
                         </div>
                       )}
-                    </div>
+                    </section>
                   );
                 })}
               </div>
             </nav>
 
+            <div className="shrink-0 border-t border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2.5 rounded-[7px] bg-slate-50 px-3 py-3">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8efff] text-[10px] font-bold text-primary">MC</span>
+                <span>
+                  <span className="block text-[11px] font-semibold text-slate-700">MediCore Admin</span>
+                  <span className="mt-0.5 block text-[10px] text-slate-400">Platform administration</span>
+                </span>
+              </div>
+            </div>
           </aside>
         </div>,
         document.body,
