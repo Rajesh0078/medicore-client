@@ -92,15 +92,6 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
           <StatCard label="Failed sign-ins" value={failed} note="Review failed access attempts" tone="red" icon="!" active={status === 'FAILED'} onClick={() => setQuickStatus('FAILED')} />
           <StatCard label="Unique source IPs" value={uniqueIPs} note="Across records currently loaded" tone="violet" icon="IP" onClick={() => { setSearch(''); setStatus('ALL'); setDeviceFilter('ALL'); setPage(1); }} />
         </div>
-        <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 lg:grid-cols-[1fr_1.2fr]">
-          <div>
-            <div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700!">Sign-in outcome</h3><span className="text-[10px] text-slate-400">Loaded records</span></div>
-            <div className="flex h-2 overflow-hidden rounded-full bg-slate-100"><div className="bg-emerald-500" style={{ width: `${successRate}%` }} /><div className="bg-rose-500" style={{ width: `${initialItems.length ? (failed / initialItems.length) * 100 : 0}%` }} /></div>
-            <div className="mt-2 flex flex-wrap gap-4 text-[10px]"><span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Successful <strong className="text-slate-800">{successful}</strong></span><span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-rose-500" /> Failed <strong className="text-slate-800">{failed}</strong></span></div>
-          </div>
-          <div><div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700!">Device distribution</h3><span className="text-[10px] text-slate-400">{initialItems.length} attempts</span></div><div className="grid grid-cols-2 gap-x-4 gap-y-2">{deviceCounts.map(({ device, count }) => <MiniBar key={device} label={device} value={count} total={initialItems.length} />)}</div></div>
-        </div>
-        <p className="mt-3 text-[10px] text-slate-400">Metrics and device breakdowns are calculated from the records currently fetched by this page, not the entire historical dataset.</p>
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
@@ -142,7 +133,23 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
           <div className="flex flex-col gap-2 border-t border-header-muted px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"><p className="text-[10px] text-slate-500">Showing {filtered.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filtered.length)} of {filtered.length} filtered records</p><div className="flex items-center gap-2"><button type="button" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="h-8 rounded-[6px] border border-header-muted px-3 text-[10px] text-slate-700 disabled:opacity-40">Previous</button><span className="text-[10px] tabular-nums text-slate-600">Page {page} of {pageCount}</span><button type="button" disabled={page >= pageCount} onClick={() => setPage((value) => value + 1)} className="h-8 rounded-[6px] border border-header-muted px-3 text-[10px] text-slate-700 disabled:opacity-40">Next</button></div></div>
         </section>
 
-        <aside className="space-y-4">
+        <aside className="space-y-3">
+          <section className="rounded-[7px] border border-header-muted bg-white p-4">
+            <div className="flex items-center justify-between"><h3 className="text-[12px] font-semibold text-slate-900">Sign-in outcome</h3><span className="text-[10px] text-slate-400">Loaded records</span></div>
+            <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-slate-100"><div className="bg-emerald-500 transition-all" style={{ width: `${successRate}%` }} /><div className="bg-rose-500 transition-all" style={{ width: `${initialItems.length ? (failed / initialItems.length) * 100 : 0}%` }} /></div>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[10px]">
+              <span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Successful <strong className="text-slate-800">{successful}</strong></span>
+              <span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-rose-500" /> Failed <strong className="text-slate-800">{failed}</strong></span>
+              <span className="ml-auto font-semibold text-slate-700">{successRate}% success</span>
+            </div>
+          </section>
+
+          <section className="rounded-[7px] border border-header-muted bg-white p-4">
+            <div className="flex items-center justify-between"><h3 className="text-[12px] font-semibold text-slate-900">Device distribution</h3><span className="text-[10px] text-slate-400">{initialItems.length} attempts</span></div>
+            <div className="mt-3 space-y-3">{deviceCounts.map(({ device, count }) => <MiniBar key={device} label={device} value={count} total={initialItems.length} />)}</div>
+            <p className="mt-3 border-t border-slate-100 pt-2 text-[9px] leading-4 text-slate-400">Based on records currently loaded, not the full historical dataset.</p>
+          </section>
+
           <section className="rounded-[7px] border border-header-muted bg-white p-4">
             <div className="flex items-center justify-between"><h3 className="text-[12px] font-semibold text-slate-900">Failed sign-in review</h3><span className="rounded-full bg-rose-50 px-2 py-1 text-[9px] font-semibold text-rose-700">{failed} failed</span></div>
             <p className="mt-1 text-[10px] text-slate-500">Most recent unsuccessful attempts in the loaded records</p>
