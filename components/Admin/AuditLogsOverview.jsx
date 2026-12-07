@@ -62,7 +62,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
       const searchable = [log.actor_type, log.actor_role, log.module, log.action, log.resource_type, log.resource_id, log.ip_address, log.event_id, log.request_id].map(normalize).join(" ");
       return (!term || searchable.includes(term)) &&
         (moduleFilter === "all" || normalize(log.module) === normalize(moduleFilter)) &&
-        (severityFilter === "all" || normalize(log.severity) === normalize(severityFilter)) &&
+        (severityFilter === "all" || (severityFilter === "elevated" ? ["warning", "medium", "high", "critical"].includes(normalize(log.severity)) : normalize(log.severity) === normalize(severityFilter))) &&
         (statusFilter === "all" || normalize(log.status) === normalize(statusFilter));
     });
   }, [logs, query, moduleFilter, severityFilter, statusFilter]);
@@ -71,7 +71,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
   const visibleLogs = filteredLogs.slice((page - 1) * pageSize, page * pageSize);
   const successCount = logs.filter((log) => normalize(log.status) === "success").length;
   const failedCount = logs.filter((log) => ["failed", "failure", "error"].includes(normalize(log.status))).length;
-  const warningCount = logs.filter((log) => ["warning", "critical", "high"].includes(normalize(log.severity))).length;
+  const warningCount = logs.filter((log) => ["warning", "medium", "critical", "high"].includes(normalize(log.severity))).length;
   const successRate = logs.length ? Math.round((successCount / logs.length) * 100) : 0;
   const actorCount = new Set(logs.map((log) => log.actor_role || log.actor_type).filter(Boolean)).size;
   const latestEvent = logs.reduce((latest, log) => {
@@ -110,7 +110,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
           <StatCard label="Total events" value={pagination?.total ?? logs.length} note={`${logs.length} records loaded for analysis`} tone="blue" icon="EV" onClick={resetFilters} />
           <StatCard label="Successful events" value={successCount} note={`${successRate}% of loaded records`} tone="green" icon="OK" active={statusFilter === "SUCCESS"} onClick={() => setQuickStatus("SUCCESS")} />
           <StatCard label="Failed events" value={failedCount} note="Requires review where unexpected" tone="red" icon="!" active={statusFilter === "FAILED"} onClick={() => setQuickStatus("FAILED")} />
-          <StatCard label="Elevated severity" value={warningCount} note="Warning, high or critical severity" tone="amber" icon="!" active={severityFilter === "WARNING"} onClick={() => { setSeverityFilter("WARNING"); setStatusFilter("all"); setPage(1); }} />
+          <StatCard label="Elevated severity" value={warningCount} note="Warning, high or critical severity" tone="amber" icon="!" active={severityFilter === "WARNING"} onClick={() => { setSeverityFilter("elevated"); setStatusFilter("all"); setPage(1); }} />
         </div>
         <div className="mt-4 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
           <div>
@@ -139,7 +139,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
               <option value="all">All modules</option>{modules.map((module) => <option key={module} value={module}>{module}</option>)}
             </select>
             <select aria-label="Filter by severity" value={severityFilter} onChange={(event) => { setSeverityFilter(event.target.value); setPage(1); }} className="h-8 rounded-[6px] border border-header-muted bg-white px-2.5 text-[11px] text-slate-700 outline-none focus:border-primary-light">
-              <option value="all">All severity</option>{["INFO", "WARNING", "MEDIUM", "HIGH", "CRITICAL"].map((value) => <option key={value} value={value}>{value}</option>)}
+              <option value="all">All severity</option><option value="elevated">Elevated severity</option>{["INFO", "WARNING", "MEDIUM", "HIGH", "CRITICAL"].map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
             <select aria-label="Filter by status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="h-8 rounded-[6px] border border-header-muted bg-white px-2.5 text-[11px] text-slate-700 outline-none focus:border-primary-light">
               <option value="all">All statuses</option>{["SUCCESS", "FAILED", "FAILURE", "ERROR", "PENDING"].map((value) => <option key={value} value={value}>{value}</option>)}
