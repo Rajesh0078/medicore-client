@@ -1,0 +1,7 @@
+import React from "react";
+import { EmptyState, PageIntro, Panel, StatusPill } from "./shared";
+
+export default function IntegrationsTab() {
+  const integrationAreas = [["Identity provider","Single sign-on and identity lifecycle"],["Email and messaging","Transactional email and operational notifications"],["Finance and billing","Subscription invoicing and payment reconciliation"],["Healthcare systems","Interoperability and external system connectivity"]];
+  return <div className="space-y-4"><PageIntro title="Integrations" description="Manage external services connected to this organization's workspace, with connection health, authorization scope and synchronization status."/><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{integrationAreas.map(([name,description])=><section key={name} className="rounded-[6px] border border-header-muted bg-white p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="text-xs font-semibold text-slate-800">{name}</h3><p className="mt-1 text-[11px] leading-5 text-slate-500">{description}</p></div><StatusPill status="Not connected"/></div><div className="mt-4 border-t border-slate-100 pt-3 text-[10px] text-slate-400">Connection details unavailable</div></section>)}</div><Panel title="Integration activity"><EmptyState title="No integration connections loaded" detail="Connected applications, API credentials, webhook delivery and synchronization history will appear when the integrations API is available." icon="⌁"/></Panel></div>;
+}
