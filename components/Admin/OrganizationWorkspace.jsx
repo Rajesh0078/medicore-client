@@ -100,7 +100,7 @@ export default function OrganizationWorkspace({ organization }) {
 
       <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-4">
         <nav aria-label="Organization sections" className="flex gap-1 overflow-x-auto rounded-[6px] border border-header-muted bg-white p-1">
-          {tabs.map(([key, title]) => <Link key={key} href={key === "overview" ? `/organizations/${encodeURIComponent(code)}` : `/organizations/${encodeURIComponent(code)}?tab=${key}`} aria-current={activeTab === key ? "page" : undefined} className={`shrink-0 rounded-[6px] px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key ? "bg-primary-light text-white" : "text-slate-700 hover:bg-slate-100"}`}>{title}</Link>)}
+          {tabs.map(([key, title]) => <Link key={key} href={key === "overview" ? `/admin/organizations/${encodeURIComponent(code)}` : `/admin/organizations/${encodeURIComponent(code)}?tab=${key}`} aria-current={activeTab === key ? "page" : undefined} className={`shrink-0 rounded-[6px] px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key ? "bg-primary-light text-white" : "text-slate-700 hover:bg-slate-100"}`}>{title}</Link>)}
         </nav>
 
         {activeTab === "overview" ? <>
