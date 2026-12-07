@@ -2,7 +2,7 @@
 
 import { Menu01Icon, Cancel01Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
 
 const AdminSidebar = () => {
   const pathname = usePathname();
+  const router = useRouter()
   const activeSection = Object.keys(HEADER_LINKS).find(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   ) || '/admin/overview';
@@ -60,8 +61,8 @@ const AdminSidebar = () => {
       if (!result?.success) {
         throw new Error(result?.message || 'Unable to sign out. Please try again.');
       }
-      // Use a new document request so the admin proxy sees the expired cookie.
-      window.location.assign('/admin/login');
+      setIsLoggingOut(false)
+      router.refresh()
     } catch (error) {
       console.error('Logout failed:', error);
       setLogoutError(error instanceof Error ? error.message : 'Unable to sign out. Please try again.');

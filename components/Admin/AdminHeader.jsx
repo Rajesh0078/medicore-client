@@ -31,7 +31,8 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
     try {
       const result = await logoutAction();
       if (!result?.success) throw new Error(result?.message || 'Unable to sign out.');
-      window.location.assign('/admin/login');
+      setIsLoggingOut(false);
+      router.refresh();
     } catch (error) {
       console.error('Logout failed:', error);
       setIsLoggingOut(false);
