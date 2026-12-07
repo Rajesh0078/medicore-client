@@ -17,7 +17,7 @@ const layout = ({ children }) => {
         </div>
         <div className='mt-[26%]'>
           <div className='text-4xl font-bold'>One platform for every facility, team and asset.</div>
-          <h3 className='mt-4'>Run work orders, inventory, maintenance and compliance across hospitals, labs and pharmacies, with a complete audit trail.</h3>
+          <h3 className='mt-4 text-[12px]! text-slate-300!'>Run work orders, inventory, maintenance and compliance across hospitals, labs and pharmacies, with a complete audit trail.</h3>
           <div className='mt-8 flex flex-col gap-4'>
             <div className='flex items-center gap-3 text-[16px] font-medium'>
               <HugeiconsIcon icon={Tick} className='h-8 w-8 rounded-full bg-slate-300/20 border border-slate-500 p-1' />

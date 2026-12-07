@@ -1,5 +1,7 @@
 'use client';
 
+import { Refresh01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import React, { useMemo, useState } from 'react';
 
 const formatDate = (value) => {
@@ -92,11 +94,11 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
         </div>
         <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700">Sign-in outcome</h3><span className="text-[10px] text-slate-400">Loaded records</span></div>
+            <div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700!">Sign-in outcome</h3><span className="text-[10px] text-slate-400">Loaded records</span></div>
             <div className="flex h-2 overflow-hidden rounded-full bg-slate-100"><div className="bg-emerald-500" style={{ width: `${successRate}%` }} /><div className="bg-rose-500" style={{ width: `${initialItems.length ? (failed / initialItems.length) * 100 : 0}%` }} /></div>
             <div className="mt-2 flex flex-wrap gap-4 text-[10px]"><span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-emerald-500" /> Successful <strong className="text-slate-800">{successful}</strong></span><span className="flex items-center gap-1.5 text-slate-500"><i className="h-2 w-2 rounded-full bg-rose-500" /> Failed <strong className="text-slate-800">{failed}</strong></span></div>
           </div>
-          <div><div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700">Device distribution</h3><span className="text-[10px] text-slate-400">{initialItems.length} attempts</span></div><div className="grid grid-cols-2 gap-x-4 gap-y-2">{deviceCounts.map(({ device, count }) => <MiniBar key={device} label={device} value={count} total={initialItems.length} />)}</div></div>
+          <div><div className="mb-2 flex items-center justify-between"><h3 className="text-[11px] font-semibold text-slate-700!">Device distribution</h3><span className="text-[10px] text-slate-400">{initialItems.length} attempts</span></div><div className="grid grid-cols-2 gap-x-4 gap-y-2">{deviceCounts.map(({ device, count }) => <MiniBar key={device} label={device} value={count} total={initialItems.length} />)}</div></div>
         </div>
         <p className="mt-3 text-[10px] text-slate-400">Metrics and device breakdowns are calculated from the records currently fetched by this page, not the entire historical dataset.</p>
       </section>
@@ -104,16 +106,18 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.8fr)]">
         <section className="min-w-0 overflow-hidden rounded-[7px] border border-header-muted bg-white">
           <div className="flex flex-col gap-3 border-b border-header-muted p-3 lg:flex-row lg:items-center lg:justify-between">
-            <div><h2 className="text-[13px] font-semibold text-slate-900">Authentication history</h2><p className="mt-0.5 text-[11px] text-slate-500">{pagination?.total ?? initialItems.length} recorded login attempts</p></div>
+            <div><h2 className="text-[13px] font-semibold text-slate-900">Authentication history</h2></div>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search email, IP, browser..." aria-label="Search login activity" className="h-8! min-w-0 rounded-[6px] border border-header-muted px-3 text-[11px] text-slate-700 outline-none focus:border-primary-light sm:w-52" />
+              <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search email, IP, browser..." aria-label="Search login activity" className="h-8! min-w-0 rounded-[6px] border border-header-muted px-3 text-[11px] text-slate-700 outline-none focus:border-primary-light sm:w-52 w-60!" />
               <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }} aria-label="Filter by login status" className="h-8 rounded-[6px] border border-header-muted bg-white px-2.5 text-[11px] text-slate-700 outline-none focus:border-primary-light"><option value="ALL">All statuses</option><option value="SUCCESS">Successful</option><option value="FAILED">Failed</option></select>
               <select value={deviceFilter} onChange={(event) => { setDeviceFilter(event.target.value); setPage(1); }} aria-label="Filter by device" className="h-8 rounded-[6px] border border-header-muted bg-white px-2.5 text-[11px] text-slate-700 outline-none focus:border-primary-light"><option value="ALL">All devices</option><option value="Desktop">Desktop</option><option value="Mobile">Mobile</option><option value="Tablet">Tablet</option><option value="Unknown device">Unknown device</option></select>
-              <button type="button" onClick={resetFilters} className="h-8 rounded-[6px] border border-header-muted px-2.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">Reset</button>
+              <button type="button" onClick={resetFilters} className="h-8 rounded-[6px] border border-header-muted px-2.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50">
+                <HugeiconsIcon icon={Refresh01Icon} size={16} />
+              </button>
             </div>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left">
+            <table className="w-full min-w-190 border-collapse text-left">
               <thead><tr className="bg-slate-50 text-[10px] font-bold uppercase tracking-[0.06em] text-slate-700">{['Account', 'Device / browser', 'IP address', 'Date & time', 'Status', ''].map((heading) => <th key={heading || 'details'} className="border-b border-header-muted px-3 py-2.5">{heading}</th>)}</tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {visibleItems.map((item) => {

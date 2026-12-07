@@ -228,10 +228,6 @@ h1 {
   @apply text-[19px]!
 }
 
-h3 { 
-  @apply text-[12px]! text-slate-300!
-}
-
 .card {
   @apply p-2 w-full bg-white rounded-xl border border-slate-300/80
 }
