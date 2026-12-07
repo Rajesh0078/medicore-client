@@ -2,11 +2,12 @@
 
 import { Menu01Icon, Cancel01Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HEADER_LINKS } from '@/lib/constants/adminNavigation';
+import { logoutAction } from '@/lib/actions/admin/logoutAction';
 
 const NAV_ITEMS = [
   { name: 'Overview', path: '/admin/overview', mark: 'OV' },
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
 
 const AdminSidebar = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const activeSection = Object.keys(HEADER_LINKS).find(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   ) || '/admin/overview';
@@ -49,6 +51,13 @@ const AdminSidebar = () => {
   }, [isOpen]);
 
   const closeMenu = () => setIsOpen(false);
+
+  const handleLogout = async () => {
+    await logoutAction();
+    closeMenu();
+    router.replace('/admin/login');
+    router.refresh();
+  };
 
   return (
     <div className="xl:hidden mr-2">
@@ -174,6 +183,14 @@ const AdminSidebar = () => {
                   <span className="mt-0.5 block text-[10px] text-slate-400">Platform administration</span>
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="mt-3 flex min-h-10 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[13px] font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-slate-100 text-[11px] font-semibold">↪</span>
+                Logout
+              </button>
             </div>
           </aside>
         </div>,
