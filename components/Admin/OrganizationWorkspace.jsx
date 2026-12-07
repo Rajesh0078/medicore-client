@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import OrganizationEditDialog from "@/components/Admin/OrganizationEditDialog";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -30,6 +31,7 @@ export default function OrganizationWorkspace({organization}) {
   const activeTab = params.get("tab") || "overview";
   const [copied,setCopied] = useState(false);
   const [actions,setActions] = useState(false);
+  const [editing,setEditing] = useState(false);
   const name = get(organization,"display_name","legal_name") || "Organization";
   const code = get(organization,"organization_code") || "—";
   const state = status(organization);
@@ -64,7 +66,7 @@ export default function OrganizationWorkspace({organization}) {
           <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-slate-500"><HugeiconsIcon icon={Location01Icon} size={13}/>{fullAddress || "Registered address not provided"}</p></div>
         </div>
         <div className="flex flex-wrap items-center gap-2 pl-11 lg:pl-0">
-          <button type="button" disabled title="Organization update endpoint is not available in the current backend" className="inline-flex h-8 cursor-not-allowed items-center gap-2 rounded-[6px] border border-header-muted bg-slate-50 px-3 text-[10px] font-semibold text-slate-400">Edit organization</button>
+          <button type="button" onClick={() => setEditing(true)} className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-header-muted bg-white px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Edit organization</button>
           <button type="button" onClick={copy} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"><HugeiconsIcon icon={Copy01Icon} size={14}/>{copied ? "Copied" : "Copy code"}</button>
           <div className="relative"><button type="button" onClick={() => setActions(v => !v)} aria-expanded={actions} aria-label="More organization actions" className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-header-muted text-slate-600 hover:bg-slate-50"><HugeiconsIcon icon={MoreHorizontalIcon} size={17}/></button>
             {actions && <div className="absolute right-0 z-20 mt-1 w-48 rounded-[6px] border border-header-muted bg-white p-1 shadow-lg"><Link href={href("activity")} onClick={() => setActions(false)} className="block rounded-[5px] px-3 py-2 text-[10px] text-slate-700 hover:bg-slate-50">View organization activity</Link><Link href={href("audit-logs")} onClick={() => setActions(false)} className="block rounded-[5px] px-3 py-2 text-[10px] text-slate-700 hover:bg-slate-50">View audit trail</Link>{websiteUrl && <a href={websiteUrl} target="_blank" rel="noreferrer" className="block rounded-[5px] px-3 py-2 text-[10px] text-slate-700 hover:bg-slate-50">Open website</a>}{get(organization,"email") && <a href={"mailto:"+get(organization,"email")} className="block rounded-[5px] px-3 py-2 text-[10px] text-slate-700 hover:bg-slate-50">Email organization</a>}</div>}
@@ -104,5 +106,5 @@ export default function OrganizationWorkspace({organization}) {
     {activeTab === "subscription" && <Section name="Subscription information" note="Subscription details available on this organization record"><Empty name="Subscription details are not part of this response" note="Connect the organization subscription endpoint to display plan, billing cycle, amount, renewal and usage details."/></Section>}
     {["users","facilities","departments"].includes(activeTab) && <Section name={tabs.find(([key]) => key === activeTab)?.[1]} note={"Records associated with "+name}>{(() => { const items = activeTab === "users" ? users : activeTab === "facilities" ? facilities : departments; return Array.isArray(items) && items.length ? <div className="divide-y divide-slate-100">{items.map((item,index) => <div key={get(item,"id","user_id","facility_id") ?? index} className="flex items-center justify-between gap-3 py-3"><div><p className="text-[11px] font-semibold text-slate-800">{get(item,"display_name","name","full_name","email") || "Unnamed record"}</p><p className="mt-1 text-[10px] text-slate-500">{title(get(item,"facility_type","role","status","department_type"))}</p></div><span className="text-[10px] text-slate-500">{get(item,"email","code") || "—"}</span></div>)}</div> : <Empty name={"No "+activeTab+" included in the organization response"} note="The current organization API returns organization profile fields only. This section needs its dedicated organization-scoped endpoint to show live records."/>; })()}</Section>}
     {["settings","activity","audit-logs","documents","integrations"].includes(activeTab) && <Section name={tabs.find(([key]) => key === activeTab)?.[1]} note={"Organization-scoped "+activeTab.replace("-"," ")}><Empty name="Data source not connected" note="This section is reserved for organization-scoped records. It will show live information once its corresponding backend endpoint is available."/></Section>}
-  </main></div>;
+  </main>{editing && <OrganizationEditDialog organization={organization} onClose={() => setEditing(false)} />}</div>;
 }
