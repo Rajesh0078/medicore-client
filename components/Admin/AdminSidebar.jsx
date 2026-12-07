@@ -2,7 +2,7 @@
 
 import { Menu01Icon, Cancel01Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,7 +22,6 @@ const NAV_ITEMS = [
 
 const AdminSidebar = () => {
   const pathname = usePathname();
-  const router = useRouter();
   const activeSection = Object.keys(HEADER_LINKS).find(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   ) || '/admin/overview';
@@ -53,10 +52,17 @@ const AdminSidebar = () => {
   const closeMenu = () => setIsOpen(false);
 
   const handleLogout = async () => {
-    await logoutAction();
-    closeMenu();
-    router.replace('/admin/login');
-    router.refresh();
+    try {
+      closeMenu();
+      const result = await logoutAction();
+
+      if (result?.success) {
+        // Force a new document request so the proxy evaluates the cleared cookie.
+        window.location.replace('/admin/login');
+      }
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   };
 
   return (
