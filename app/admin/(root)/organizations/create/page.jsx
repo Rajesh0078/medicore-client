@@ -124,7 +124,7 @@ const CreateOrganization = () => {
       {toast && (
         <div
           role={toast.type === "error" ? "alert" : "status"}
-          className={`fixed right-5 top-5 z-[120] flex max-w-[min(420px,calc(100vw-2.5rem))] items-start gap-3 rounded-[6px] border bg-white px-4 py-3 shadow-lg ${toast.type === "success" ? "border-emerald-200" : "border-red-200"}`}
+          className={`fixed right-5 top-5 z-[120] flex max-w-[min(420px,calc(100vw-2.5rem))] items-start gap-3 rounded-[6px] border bg-white px-4 py-3 ${toast.type === "success" ? "border-emerald-200" : "border-red-200"}`}
         >
           <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${toast.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
             {toast.type === "success" ? "✓" : "!"}
@@ -141,7 +141,7 @@ const CreateOrganization = () => {
 
       {isCreating && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[2px]" aria-live="polite" aria-busy="true">
-          <div className="w-full max-w-[390px] rounded-[10px] border border-header-muted bg-white p-7 text-center">
+          <div className="w-full max-w-[390px] rounded-[6px] border border-header-muted bg-white p-7 text-center">
             <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
               <span className="absolute inset-0 rounded-full border-[3px] border-blue-100" />
               <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-transparent border-t-primary-light" />
