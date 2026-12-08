@@ -62,8 +62,7 @@ const AdminSidebar = () => {
             type="button"
             aria-label="Close navigation overlay"
             onClick={closeMenu}
-            disabled={isLoggingOut}
-            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px] disabled:cursor-wait"
+            className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
           />
 
           <aside
@@ -88,9 +87,8 @@ const AdminSidebar = () => {
               <button
                 type="button"
                 onClick={closeMenu}
-                disabled={isLoggingOut}
                 aria-label="Close admin navigation"
-                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={19} />
               </button>
