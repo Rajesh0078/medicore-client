@@ -20,7 +20,7 @@ const LINKS = [
 ];
 
 const AdminHeader = ({ organizationWorkspace = false }) => {
-  const { pathname, actions, description, subLinks, title } = useAdminNavigation();
+  const { actions, description, subLinks, title } = useAdminNavigation();
   const router = useRouter();
   const currentPath = usePathname();
   const profileMenuRef = useRef(null);
