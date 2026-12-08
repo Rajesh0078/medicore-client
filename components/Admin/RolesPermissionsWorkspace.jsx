@@ -76,7 +76,8 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
   const [selectedId, setSelectedId] = useState(roles.find((role) => role.name === "Facility Admin")?.id ?? roles[0]?.id ?? null);
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState("all");
-  const [menuRoleId, setMenuRoleId] = useState(null);\n  const [permissionState, setPermissionState] = useState({});
+  const [menuRoleId, setMenuRoleId] = useState(null);
+  const [permissionState, setPermissionState] = useState({});
 
   const normalizedRoles = useMemo(() => roles.map((role) => ({
     ...role,
