@@ -73,7 +73,7 @@ function EmptyTab({ title, description }) {
 export default function RolesPermissionsWorkspace({ roles = [], loadError = null, demoMode = false }) {
   const [activeTab, setActiveTab] = useState("roles");
   const [detailTab, setDetailTab] = useState("permissions");
-  const [selectedId, setSelectedId] = useState(roles[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState(roles.find((role) => role.name === "Facility Admin")?.id ?? roles[0]?.id ?? null);
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState("all");
   const [menuRoleId, setMenuRoleId] = useState(null);\n  const [permissionState, setPermissionState] = useState({});
