@@ -1,5 +1,3 @@
-"use server";
-
 import Link from "next/link";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
