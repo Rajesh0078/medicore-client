@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Search, Refresh, ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { Search, Refresh } from "@hugeicons/core-free-icons";
+import AuditLogDetailsDrawer from "@/components/Admin/AuditLogDetailsDrawer";
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -52,7 +53,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
   const [severityFilter, setSeverityFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
-  const [expandedId, setExpandedId] = useState(null);
+  const [selectedLog, setSelectedLog] = useState(null);
   const pageSize = 10;
 
   const modules = useMemo(() => [...new Set(logs.map((log) => log.module).filter(Boolean))].sort(), [logs]);
@@ -178,7 +179,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
         {error ? <div className="px-5 py-12 text-center"><p className="text-[13px] font-semibold text-slate-800">Audit logs could not be loaded</p><p className="mt-1 text-[11px] text-slate-500">{error}</p></div> : <>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/60 px-3 py-2">
             <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500"><span className="font-semibold text-slate-700">{filteredLogs.length} matching events</span><span>•</span><span>{modules.length} modules represented</span></div>
-            <span className="text-[10px] text-slate-400">Select a row's details control to inspect the event payload</span>
+            <span className="text-[10px] text-slate-400">Select any event row to inspect its complete details</span>
           </div>
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[980px] border-collapse text-left">
@@ -186,24 +187,16 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
               <tbody className="divide-y divide-slate-100">
                 {visibleLogs.map((log) => {
                   const rowId = log.id ?? log.event_id;
-                  const isExpanded = expandedId === rowId;
-                  return <React.Fragment key={rowId}>
-                    <tr className="h-[58px] transition-colors hover:bg-slate-50/70">
-                      <td className="px-3 py-2"><p className="font-mono text-[10px] text-slate-700">#{log.id ?? "—"}</p><p className="mt-0.5 max-w-[125px] truncate text-[9px] text-slate-400" title={log.event_id}>{log.event_id || "Event ID unavailable"}</p></td>
-                      <td className="px-3 py-2"><p className="text-[11px] font-semibold text-slate-800">{log.actor_type || "System"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.actor_role || "—"}</p></td>
-                      <td className="px-3 py-2"><p className="text-[11px] font-semibold text-slate-800">{log.module || "—"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.action || "—"}</p></td>
-                      <td className="px-3 py-2"><p className="text-[11px] font-medium text-slate-700">{log.resource_type || "—"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.resource_id || "No resource ID"}</p></td>
-                      <td className="px-3 py-2"><span className={`text-[10px] font-semibold ${severityClass(log.severity)}`}>{log.severity || "INFO"}</span></td>
-                      <td className="px-3 py-2"><span className={`inline-flex rounded-full border px-2 py-1 text-[9px] font-semibold ${statusClass(log.status)}`}>{log.status || "UNKNOWN"}</span></td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[10px] text-slate-600">{formatDate(log.created_at)}</td>
-                      <td className="px-3 py-2"><button type="button" onClick={() => setExpandedId(isExpanded ? null : rowId)} aria-label={isExpanded ? "Hide event details" : "Show event details"} aria-expanded={isExpanded} className="flex h-7 w-7 items-center justify-center rounded-[6px] text-slate-500 hover:bg-slate-100"><HugeiconsIcon icon={ArrowDown01Icon} size={15} className={`transition-transform ${isExpanded ? "rotate-180" : ""}`} /></button></td>
-                    </tr>
-                    {isExpanded && <tr className="bg-slate-50/70"><td colSpan={8} className="px-4 py-3"><div className="grid gap-3 md:grid-cols-3">
-                      <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Request context</p><p className="text-[11px] text-slate-700">IP address: {log.ip_address || "—"}</p><p className="mt-1 break-all text-[10px] text-slate-500">Request ID: {log.request_id || "—"}</p><p className="mt-1 break-all text-[10px] text-slate-500">Event ID: {log.event_id || "—"}</p></div>
-                      <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Previous values</p><pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-[6px] border border-slate-200 bg-white p-2 text-[10px] text-slate-600">{JSON.stringify(log.old_values ?? {}, null, 2)}</pre></div>
-                      <div><p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">New values / metadata</p><pre className="max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-[6px] border border-slate-200 bg-white p-2 text-[10px] text-slate-600">{JSON.stringify({ new_values: log.new_values ?? {}, event_metadata: log.event_metadata ?? {} }, null, 2)}</pre></div>
-                    </div></td></tr>}
-                  </React.Fragment>;
+                  return <tr key={rowId} onClick={() => setSelectedLog(log)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedLog(log); }} tabIndex={0} role="button" aria-label="View audit event details" className="h-[58px] cursor-pointer transition-colors hover:bg-emerald-50/60 focus-visible:outline-none focus-visible:bg-emerald-50/60">
+                    <td className="px-3 py-2"><p className="font-mono text-[10px] text-slate-700">#{log.id ?? "—"}</p><p className="mt-0.5 max-w-[125px] truncate text-[9px] text-slate-400">{log.event_id || "Event ID unavailable"}</p></td>
+                    <td className="px-3 py-2"><p className="text-[11px] font-semibold text-slate-800">{log.actor_type || "System"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.actor_role || "—"}</p></td>
+                    <td className="px-3 py-2"><p className="text-[11px] font-semibold text-slate-800">{log.module || "—"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.action || "—"}</p></td>
+                    <td className="px-3 py-2"><p className="text-[11px] font-medium text-slate-700">{log.resource_type || "—"}</p><p className="mt-0.5 text-[10px] text-slate-500">{log.resource_id || "No resource ID"}</p></td>
+                    <td className="px-3 py-2"><span className={`text-[10px] font-semibold ${severityClass(log.severity)}`}>{log.severity || "INFO"}</span></td>
+                    <td className="px-3 py-2"><span className={`inline-flex rounded-full border px-2 py-1 text-[9px] font-semibold ${statusClass(log.status)}`}>{log.status || "UNKNOWN"}</span></td>
+                    <td className="whitespace-nowrap px-3 py-2 text-[10px] text-slate-600">{formatDate(log.created_at)}</td>
+                    <td className="px-3 py-2 text-right text-[10px] font-semibold text-primary">View details →</td>
+                  </tr>;
                 })}
                 {visibleLogs.length === 0 && <tr><td colSpan={8} className="px-5 py-12 text-center text-xs text-slate-500">{logs.length ? "No audit events match the selected filters." : "No audit events have been recorded yet."}</td></tr>}
               </tbody>
@@ -231,7 +224,7 @@ const AuditLogsOverview = ({ logs = [], pagination = null, error = "" }) => {
           </section>
         </aside>
       </div>
-
+      <AuditLogDetailsDrawer log={selectedLog} onClose={() => setSelectedLog(null)} />
     </div>
   );
 };

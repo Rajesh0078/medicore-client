@@ -3,6 +3,7 @@
 import { Refresh01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import React, { useMemo, useState } from 'react';
+import AuditLogDetailsDrawer from '@/components/Admin/AuditLogDetailsDrawer';
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -44,7 +45,7 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
   const [status, setStatus] = useState('ALL');
   const [deviceFilter, setDeviceFilter] = useState('ALL');
   const [page, setPage] = useState(1);
-  const [expandedId, setExpandedId] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
   const pageSize = 10;
 
   const filtered = useMemo(() => initialItems.filter((item) => {
@@ -113,20 +114,15 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
               <tbody className="divide-y divide-slate-100">
                 {visibleItems.map((item) => {
                   const rowId = item.event_id || item.id;
-                  const expanded = expandedId === rowId;
-                  return <React.Fragment key={rowId}>
-                    <tr className="text-[11px] text-slate-700 transition-colors hover:bg-slate-50/70">
-                      <td className="px-3 py-3"><p className="font-semibold text-slate-800">{item.email || 'Unknown account'}</p><p className="mt-1 text-[10px] text-slate-500">{item.role || 'Role unavailable'}</p></td>
-                      <td className="px-3 py-3"><p className="font-medium text-slate-800">{getDevice(item.user_agent)}</p><p className="mt-1 text-[10px] text-slate-500">{getBrowser(item.user_agent)}</p></td>
-                      <td className="px-3 py-3 font-mono text-[10px]">{item.ip_address || 'Unavailable'}</td>
-                      <td className="whitespace-nowrap px-3 py-3 text-[10px]">{formatDate(item.created_at)}</td>
-                      <td className="px-3 py-3"><span className={`inline-flex rounded-full border px-2 py-1 text-[9px] font-semibold ${item.status === 'SUCCESS' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>{item.status === 'SUCCESS' ? 'Successful' : 'Failed'}</span>{item.failure_reason && <p className="mt-1 max-w-[140px] text-[9px] text-rose-600">{item.failure_reason.replaceAll('_', ' ')}</p>}</td>
-                      <td className="px-3 py-3"><button type="button" onClick={() => setExpandedId(expanded ? null : rowId)} aria-expanded={expanded} aria-label={expanded ? 'Hide login details' : 'View login details'} className="rounded-[5px] px-2 py-1 text-[10px] font-semibold text-primary hover:bg-blue-50">{expanded ? 'Hide' : 'Details'}</button></td>
-                    </tr>
-                    {expanded && <tr className="bg-slate-50/70"><td colSpan={6} className="px-4 py-3"><div className="grid gap-3 sm:grid-cols-2"><div><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Attempt details</p><p className="mt-1 text-[11px] text-slate-700">Event ID: <span className="font-mono text-[10px]">{item.event_id || item.id || '—'}</span></p><p className="mt-1 text-[11px] text-slate-700">Failure reason: {item.failure_reason || 'No failure reason recorded'}</p></div><div><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Browser user agent</p><p className="mt-1 break-all rounded-[5px] border border-slate-200 bg-white p-2 text-[10px] leading-5 text-slate-600">{item.user_agent || 'User agent unavailable'}</p></div></div></td></tr>}
-                  </React.Fragment>;
-                })}
-                {visibleItems.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-[12px] text-slate-500">No login activity matches your filters.</td></tr>}
+                  return <tr key={rowId} onClick={() => setSelectedItem(item)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedItem(item); }} tabIndex={0} role="button" aria-label="View sign-in details" className="cursor-pointer text-[11px] text-slate-700 transition-colors hover:bg-emerald-50/60 focus-visible:outline-none focus-visible:bg-emerald-50/60">
+                    <td className="px-3 py-3"><p className="font-semibold text-slate-800">{item.email || 'Unknown account'}</p><p className="mt-1 text-[10px] text-slate-500">{item.role || 'Role unavailable'}</p></td>
+                    <td className="px-3 py-3"><p className="font-medium text-slate-800">{getDevice(item.user_agent)}</p><p className="mt-1 text-[10px] text-slate-500">{getBrowser(item.user_agent)}</p></td>
+                    <td className="px-3 py-3 font-mono text-[10px]">{item.ip_address || 'Unavailable'}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-[10px]">{formatDate(item.created_at)}</td>
+                    <td className="px-3 py-3"><span className={`inline-flex rounded-full border px-2 py-1 text-[9px] font-semibold ${item.status === 'SUCCESS' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'}`}>{item.status === 'SUCCESS' ? 'Successful' : 'Failed'}</span>{item.failure_reason && <p className="mt-1 max-w-[140px] text-[9px] text-rose-600">{item.failure_reason.replaceAll('_', ' ')}</p>}</td>
+                    <td className="px-3 py-3 text-right text-[10px] font-semibold text-primary">View details →</td>
+                  </tr>;
+                })}                {visibleItems.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-[12px] text-slate-500">No login activity matches your filters.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -165,6 +161,7 @@ export default function LoginActivityOverview({ initialItems = [], pagination, e
           </section>
         </aside>
       </div>
+      <AuditLogDetailsDrawer log={selectedItem} type="login" onClose={() => setSelectedItem(null)} />
     </section>
   );
 }

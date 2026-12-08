@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import AuditLogDetailsDrawer from "@/components/Admin/AuditLogDetailsDrawer";
 
 const CONFIG = {
   activity: {
@@ -53,7 +54,7 @@ export default function ScopedLogsOverview({ variant, logs = [], pagination, err
   const [status, setStatus] = useState("all");
   const [severity, setSeverity] = useState("all");
   const [page, setPage] = useState(1);
-  const [expanded, setExpanded] = useState(null);
+  const [selectedLog, setSelectedLog] = useState(null);
   const pageSize = 10;
 
   const scoped = useMemo(() => logs.filter(config.scope), [logs, config]);
@@ -120,11 +121,8 @@ export default function ScopedLogsOverview({ variant, logs = [], pagination, err
                 <tbody className="divide-y divide-slate-100">
                   {rows.map((log, index) => {
                     const id = log.id ?? log.event_id ?? `${log.created_at}-${index}`;
-                    const isOpen = expanded === id;
-                    return <React.Fragment key={id}><tr className="h-[58px] text-[10px] text-slate-700 hover:bg-slate-50/70">{cells(log).map((cell, cellIndex) => <td key={cellIndex} className="px-3 py-2 align-middle">{React.isValidElement(cell) ? cell : <span>{cell}</span>}</td>)}<td className="px-3 py-2"><button type="button" onClick={() => setExpanded(isOpen ? null : id)} aria-expanded={isOpen} className="rounded-[5px] px-2 py-1 text-[10px] font-semibold text-primary hover:bg-blue-50">{isOpen ? "Hide" : "Details"}</button></td></tr>
-                    {isOpen && <tr className="bg-slate-50/70"><td colSpan={config.columns.length + 1} className="px-4 py-3"><div className="grid gap-3 md:grid-cols-3"><div><p className="text-[9px] font-bold uppercase tracking-wide text-slate-500">Request context</p><p className="mt-1 text-[10px] text-slate-700">IP: {log.ip_address || "—"}</p><p className="mt-1 break-all text-[10px] text-slate-500">Request ID: {log.request_id || "—"}</p><p className="mt-1 break-all text-[10px] text-slate-500">Event ID: {log.event_id || "—"}</p></div><div><p className="text-[9px] font-bold uppercase tracking-wide text-slate-500">Previous values</p><pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-[5px] border border-slate-200 bg-white p-2 text-[9px]">{JSON.stringify(log.old_values ?? {}, null, 2)}</pre></div><div><p className="text-[9px] font-bold uppercase tracking-wide text-slate-500">New values / metadata</p><pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-[5px] border border-slate-200 bg-white p-2 text-[9px]">{JSON.stringify({ new_values: log.new_values ?? {}, event_metadata: log.event_metadata ?? {} }, null, 2)}</pre></div></div></td></tr>}</React.Fragment>;
-                  })}
-                  {!rows.length && <tr><td colSpan={config.columns.length + 1} className="px-4 py-12 text-center text-[11px] text-slate-500">{scoped.length ? config.empty : "No matching records exist in the audit data currently available."}</td></tr>}
+                    return <tr key={id} onClick={() => setSelectedLog(log)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedLog(log); }} tabIndex={0} role="button" aria-label="View audit record details" className="h-[58px] cursor-pointer text-[10px] text-slate-700 transition-colors hover:bg-emerald-50/60 focus-visible:outline-none focus-visible:bg-emerald-50/60">{cells(log).map((cell, cellIndex) => <td key={cellIndex} className="px-3 py-2 align-middle">{React.isValidElement(cell) ? cell : <span>{cell}</span>}</td>)}<td className="px-3 py-2 text-right text-[10px] font-semibold text-primary">View details →</td></tr>;
+                  })}                  {!rows.length && <tr><td colSpan={config.columns.length + 1} className="px-4 py-12 text-center text-[11px] text-slate-500">{scoped.length ? config.empty : "No matching records exist in the audit data currently available."}</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -137,6 +135,7 @@ export default function ScopedLogsOverview({ variant, logs = [], pagination, err
           <section className="rounded-[7px] border border-header-muted bg-white p-4"><h3 className="text-[12px] font-semibold text-slate-900">Record interpretation</h3><ul className="mt-3 space-y-2.5 text-[10px] leading-4 text-slate-600"><li>Review the actor, action and target resource together before drawing conclusions.</li><li>Use request and event identifiers to correlate related records.</li><li>IP addresses and metadata may be unavailable when the originating request did not provide them.</li></ul></section>
         </aside>
       </div>
+      <AuditLogDetailsDrawer log={selectedLog} onClose={() => setSelectedLog(null)} />
     </div>
   );
 }
