@@ -106,7 +106,8 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
 
       const createdRoleId = result.data?.id;
       if (createdRoleId != null) {
-        window.location.assign(`/admin/roles-permissions/view/${createdRoleId}`);
+        router.replace("/admin/roles-permissions");
+        router.refresh();
       } else {
         router.replace("/admin/roles-permissions");
         router.refresh();
