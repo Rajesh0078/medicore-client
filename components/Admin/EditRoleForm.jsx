@@ -1,0 +1,80 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft01Icon, Shield02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { updateRoleAction } from "@/lib/actions/admin/rolesAction";
+
+const prettify = (value = "") => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+export default function EditRoleForm({ role, allPermissions = {} }) {
+  const modules = useMemo(() => Object.entries(allPermissions).map(([name, permissions]) => ({ name, permissions: permissions || [] })), [allPermissions]);
+  const initialIds = useMemo(() => Object.values(role.permissions || {}).flat().map((permission) => permission.id), [role]);
+  const [name, setName] = useState(role.name || "");
+  const [description, setDescription] = useState(role.description || "");
+  const [isActive, setIsActive] = useState(Boolean(role.is_active));
+  const [selectedIds, setSelectedIds] = useState(() => new Set(initialIds));
+  const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(() => new Set(modules.map((module) => module.name)));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => permission.code.toLowerCase().includes(query.toLowerCase())));
+  const selectedCount = selectedIds.size;
+  const togglePermission = (id, checked) => setSelectedIds((current) => {
+    const next = new Set(current);
+    if (checked) next.add(id); else next.delete(id);
+    return next;
+  });
+  const toggleModule = (module, checked) => setSelectedIds((current) => {
+    const next = new Set(current);
+    module.permissions.forEach((permission) => checked ? next.add(permission.id) : next.delete(permission.id));
+    return next;
+  });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (name.trim().length < 2) return setError("Role name must contain at least 2 characters.");
+    if (name.trim().length > 100) return setError("Role name cannot exceed 100 characters.");
+    if (description.length > 500) return setError("Description cannot exceed 500 characters.");
+    setSaving(true);
+    const result = await updateRoleAction({ id: role.id, name: name.trim(), description: description.trim() || null, is_active: isActive, permission_ids: [...selectedIds] });
+    setSaving(false);
+    if (!result.success) return setError(result.message);
+    setSaved(true);
+  };
+
+  return <main className="mx-auto flex w-full max-w-[1500px] flex-col gap-3 pb-8">
+    <div className="flex items-center justify-between gap-3"><div className="text-[11px] text-slate-500"><Link href="/admin/roles-permissions" className="hover:text-primary">Roles &amp; Permissions</Link><span className="mx-2">/</span><span className="font-semibold text-slate-800">Edit role</span></div><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs font-semibold text-slate-700"><HugeiconsIcon icon={ArrowLeft01Icon} size={15} />Back to roles</Link></div>
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-header-muted bg-white p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-blue-50 text-blue-700"><HugeiconsIcon icon={Shield02Icon} size={22} /></span><div><h1 className="text-lg font-semibold text-slate-900">Edit role</h1><p className="mt-0.5 text-xs text-slate-500">Update role information and its assigned permissions.</p></div></div><span className="rounded-[5px] bg-slate-100 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">Role ID: {role.id}</span></section>
+    <form onSubmit={submit} className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="flex min-w-0 flex-col gap-3">
+        <section className="rounded-[6px] border border-header-muted bg-white p-4"><h2 className="text-sm font-semibold text-slate-900">Role information</h2><p className="mb-4 mt-1 text-[10px] text-slate-500">Change the role name, description and status.</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="flex flex-col gap-1.5"><span className="text-[11px] font-semibold text-slate-700">Role name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-10 rounded-[6px] border border-header-muted px-3 text-xs outline-none focus:border-primary-light" /></label>
+            <label className="flex flex-col gap-1.5"><span className="text-[11px] font-semibold text-slate-700">Status</span><select value={isActive ? "active" : "inactive"} onChange={(event) => setIsActive(event.target.value === "active")} className="h-10 rounded-[6px] border border-header-muted bg-white px-3 text-xs outline-none focus:border-primary-light"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+            <label className="flex flex-col gap-1.5 md:col-span-2"><span className="text-[11px] font-semibold text-slate-700">Description</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} className="rounded-[6px] border border-header-muted px-3 py-2.5 text-xs outline-none focus:border-primary-light" /></label>
+          </div>
+        </section>
+        <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-header-muted p-4"><div><h2 className="text-sm font-semibold text-slate-900">Module permissions</h2><p className="mt-1 text-[10px] text-slate-500">Select the actions this role is allowed to perform.</p></div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules or permissions..." className="h-9 w-full rounded-[6px] border border-header-muted px-3 text-[10px] outline-none focus:border-primary-light sm:w-64" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-header-muted bg-slate-50/70 px-4 py-2.5 text-[10px] text-slate-600"><span><b className="text-slate-900">{selectedCount}</b> permissions selected</span><span>{modules.filter((module) => module.permissions.some((permission) => selectedIds.has(permission.id))).length} modules enabled</span></div>
+          <div className="divide-y divide-slate-100">{filteredModules.map((module) => { const open = expanded.has(module.name); const selectedInModule = module.permissions.filter((permission) => selectedIds.has(permission.id)).length; return <div key={module.name}>
+            <div className="flex items-center justify-between gap-3 px-4 py-3"><button type="button" onClick={() => setExpanded((current) => { const next = new Set(current); if (next.has(module.name)) next.delete(module.name); else next.add(module.name); return next; })} className="flex min-w-0 items-center gap-2 text-left"><span className="text-xs text-slate-400">{open ? "▾" : "▸"}</span><span><span className="block text-xs font-semibold capitalize text-slate-900">{prettify(module.name)}</span><span className="mt-0.5 block text-[9px] text-slate-500">{selectedInModule} of {module.permissions.length} permissions selected</span></span></button><label className="flex shrink-0 items-center gap-2 text-[10px] font-medium text-slate-600"><input type="checkbox" checked={module.permissions.length > 0 && selectedInModule === module.permissions.length} onChange={(event) => toggleModule(module, event.target.checked)} className="h-3.5 w-3.5 accent-blue-600" />Select all</label></div>
+            {open && <div className="grid grid-cols-1 gap-2 border-t border-slate-100 bg-slate-50/40 p-3 sm:grid-cols-2 lg:grid-cols-3">{module.permissions.map((permission) => <label key={permission.id} className="flex cursor-pointer items-center gap-2 rounded-[5px] border border-header-muted bg-white px-3 py-2.5 text-[10px] text-slate-700"><input type="checkbox" checked={selectedIds.has(permission.id)} onChange={(event) => togglePermission(permission.id, event.target.checked)} className="h-3.5 w-3.5 accent-blue-600" /><span className="min-w-0 flex-1">{prettify(permission.code)}</span><span className="text-[9px] text-slate-400">#{permission.id}</span></label>)}</div>}
+          </div>; })}</div>
+        </section>
+      </div>
+      <aside className="flex flex-col gap-3 xl:sticky xl:top-4">
+        <section className="rounded-[6px] border border-header-muted bg-white p-4"><h3 className="text-xs font-semibold text-slate-900">Change summary</h3><div className="mt-3 space-y-3"><div><p className="text-[9px] text-slate-500">Role</p><p className="mt-1 text-sm font-semibold text-slate-900">{name || "Untitled role"}</p></div><div className="flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-[10px] text-slate-500">Status</span><span className="text-[10px] font-semibold text-slate-700">{isActive ? "Active" : "Inactive"}</span></div><div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3"><div className="rounded-[6px] bg-slate-50 p-2.5"><p className="text-lg font-semibold text-slate-900">{modules.filter((module) => module.permissions.some((permission) => selectedIds.has(permission.id))).length}</p><p className="text-[9px] text-slate-500">Modules</p></div><div className="rounded-[6px] bg-slate-50 p-2.5"><p className="text-lg font-semibold text-slate-900">{selectedCount}</p><p className="text-[9px] text-slate-500">Permissions</p></div></div></div></section>
+        <section className="rounded-[6px] border border-header-muted bg-white p-4"><p className="text-[10px] leading-4 text-slate-600">Changes are saved to the role and recorded by the server's role audit log.</p></section>
+      </aside>
+      {error && <p role="alert" className="rounded-[6px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 xl:col-span-2">{error}</p>}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-header-muted bg-white/95 px-4 py-3 backdrop-blur xl:col-span-2"><p className="text-[10px] text-slate-500">Review the selected permissions before saving.</p><div className="flex gap-2"><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link><button type="submit" disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button></div></div>
+    </form>
+    {saved && <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-slate-950/35 p-4"><div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-[8px] border border-header-muted bg-white p-5"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><HugeiconsIcon icon={CheckmarkCircle02Icon} size={22} /></span><h2 className="mt-3 text-base font-semibold text-slate-900">Role updated</h2><p className="mt-1 text-xs leading-5 text-slate-600">The role and its permissions have been saved successfully.</p><div className="mt-4 flex justify-end"><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] bg-primary-light px-3 text-xs font-semibold text-white">Back to roles</Link></div></div></div>}
+  </main>;
+}
