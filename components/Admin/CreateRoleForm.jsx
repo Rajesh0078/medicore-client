@@ -14,17 +14,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { createRoleAction } from "@/lib/actions/admin/rolesAction";
 
-const ACTION_ORDER = ["view", "read", "create", "edit", "update", "delete", "export", "manage"];
-
 const prettify = (value = "") =>
   String(value).replaceAll("_", " ").replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const getAction = (permission) => {
-  const segments = String(permission.code || "").toLowerCase().split(/[:._-]/);
-  return segments.find((segment) => ACTION_ORDER.includes(segment)) || segments.at(-1) || "other";
-};
-
-export default function CreateRoleForm({ allPermissions = {} }) {
+export default function CreateRoleForm({ allPermissions = {}, permissionLoadError = false }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -226,7 +219,7 @@ export default function CreateRoleForm({ allPermissions = {} }) {
               <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
                 <HugeiconsIcon icon={LockKeyIcon} size={24} className="text-slate-400" />
                 <p className="mt-2 text-xs font-semibold text-slate-700">Permission catalog unavailable</p>
-                <p className="mt-1 max-w-md text-[10px] leading-4 text-slate-500">The API returned no permissions. Check your permissions.read access and backend permission records before creating a role.</p>
+                <p className="mt-1 max-w-md text-[10px] leading-4 text-slate-500">{permissionLoadError ? "The permission catalog request failed. Check your permissions.read access and API availability, then reload this page." : "The API returned no permissions. Check your backend permission records before creating a role."}</p>
               </div>
             )}
           </section>
