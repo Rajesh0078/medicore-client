@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, Shield02Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Shield02Icon } from "@hugeicons/core-free-icons";
 import { updateRoleAction } from "@/lib/actions/admin/rolesAction";
 
 const prettify = (value = "") => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -29,7 +29,6 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
   const [query, setQuery] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState(false);
 
   const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => String(permission.code || "").toLowerCase().includes(query.toLowerCase())));
   const actionColumns = [...new Set(modules.flatMap((module) => module.permissions.map(getPermissionAction)))].sort((a, b) => {
@@ -56,10 +55,25 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
     if (name.trim().length > 100) return setError("Role name cannot exceed 100 characters.");
     if (description.length > 500) return setError("Description cannot exceed 500 characters.");
     setSaving(true);
-    const result = await updateRoleAction({ id: role.id, name: name.trim(), description: description.trim() || null, is_active: isActive, permission_ids: [...selectedIds] });
-    setSaving(false);
-    if (!result.success) return setError(result.message);
-    setSaved(true);
+    try {
+      const result = await updateRoleAction({
+        id: role.id,
+        name: name.trim(),
+        description: description.trim() || null,
+        is_active: isActive,
+        permission_ids: [...selectedIds],
+      });
+      if (!result.success) {
+        setError(result.message);
+        return;
+      }
+
+      window.location.assign("/admin/roles-permissions");
+    } catch (submitError) {
+      setError(submitError?.message || "Unable to update the role. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return <main className="mx-auto flex w-full max-w-[1500px] flex-col gap-3 pb-8">
@@ -111,6 +125,6 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
       {error && <p role="alert" className="rounded-[6px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 xl:col-span-2">{error}</p>}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-header-muted bg-white/95 px-4 py-3 backdrop-blur xl:col-span-2"><p className="text-[10px] text-slate-500">Review the selected permissions before saving.</p><div className="flex gap-2"><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link><button type="submit" disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button></div></div>
     </form>
-    {saved && <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-slate-950/35 p-4"><div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-[8px] border border-header-muted bg-white p-5"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"><HugeiconsIcon icon={CheckmarkCircle02Icon} size={22} /></span><h2 className="mt-3 text-base font-semibold text-slate-900">Role updated</h2><p className="mt-1 text-xs leading-5 text-slate-600">The role and its permissions have been saved successfully.</p><div className="mt-4 flex justify-end"><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] bg-primary-light px-3 text-xs font-semibold text-white">Back to roles</Link></div></div></div>}
+
   </main>;
 }
