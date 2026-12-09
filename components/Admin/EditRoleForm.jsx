@@ -16,11 +16,15 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
   const [isActive, setIsActive] = useState(Boolean(role.is_active));
   const [selectedIds, setSelectedIds] = useState(() => new Set(initialIds));
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(() => new Set(modules.map((module) => module.name)));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
+  const actions = useMemo(() => {
+    const standardActions = ["view", "create", "edit", "delete", "export", "manage"];
+    const additionalActions = [...new Set(modules.flatMap((module) => module.permissions.map((permission) => permission.code)).filter((code) => !standardActions.includes(code)))];
+    return [...standardActions, ...additionalActions];
+  }, [modules]);
   const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => permission.code.toLowerCase().includes(query.toLowerCase())));
   const selectedCount = selectedIds.size;
   const togglePermission = (id, checked) => setSelectedIds((current) => {
@@ -62,10 +66,31 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
         <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-header-muted p-4"><div><h2 className="text-sm font-semibold text-slate-900">Module permissions</h2><p className="mt-1 text-[10px] text-slate-500">Select the actions this role is allowed to perform.</p></div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules or permissions..." className="h-9 w-full rounded-[6px] border border-header-muted px-3 text-[10px] outline-none focus:border-primary-light sm:w-64" /></div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-header-muted bg-slate-50/70 px-4 py-2.5 text-[10px] text-slate-600"><span><b className="text-slate-900">{selectedCount}</b> permissions selected</span><span>{modules.filter((module) => module.permissions.some((permission) => selectedIds.has(permission.id))).length} modules enabled</span></div>
-          <div className="divide-y divide-slate-100">{filteredModules.map((module) => { const open = expanded.has(module.name); const selectedInModule = module.permissions.filter((permission) => selectedIds.has(permission.id)).length; return <div key={module.name}>
-            <div className="flex items-center justify-between gap-3 px-4 py-3"><button type="button" onClick={() => setExpanded((current) => { const next = new Set(current); if (next.has(module.name)) next.delete(module.name); else next.add(module.name); return next; })} className="flex min-w-0 items-center gap-2 text-left"><span className="text-xs text-slate-400">{open ? "▾" : "▸"}</span><span><span className="block text-xs font-semibold capitalize text-slate-900">{prettify(module.name)}</span><span className="mt-0.5 block text-[9px] text-slate-500">{selectedInModule} of {module.permissions.length} permissions selected</span></span></button><label className="flex shrink-0 items-center gap-2 text-[10px] font-medium text-slate-600"><input type="checkbox" checked={module.permissions.length > 0 && selectedInModule === module.permissions.length} onChange={(event) => toggleModule(module, event.target.checked)} className="h-3.5 w-3.5 accent-blue-600" />Select all</label></div>
-            {open && <div className="grid grid-cols-1 gap-2 border-t border-slate-100 bg-slate-50/40 p-3 sm:grid-cols-2 lg:grid-cols-3">{module.permissions.map((permission) => <label key={permission.id} className="flex cursor-pointer items-center gap-2 rounded-[5px] border border-header-muted bg-white px-3 py-2.5 text-[10px] text-slate-700"><input type="checkbox" checked={selectedIds.has(permission.id)} onChange={(event) => togglePermission(permission.id, event.target.checked)} className="h-3.5 w-3.5 accent-blue-600" /><span className="min-w-0 flex-1">{prettify(permission.code)}</span><span className="text-[9px] text-slate-400">#{permission.id}</span></label>)}</div>}
-          </div>; })}</div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Module</th>
+                  {actions.map((action) => <th key={action} className="px-3 py-3 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-600">{prettify(action)}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredModules.map((module) => {
+                  const permissionByAction = new Map(module.permissions.map((permission) => [permission.code, permission]));
+                  return <tr key={module.name} className="hover:bg-slate-50/60">
+                    <td className="px-4 py-3 text-xs font-semibold capitalize text-slate-800">{prettify(module.name)}</td>
+                    {actions.map((action) => {
+                      const permission = permissionByAction.get(action);
+                      return <td key={action} className="px-3 py-3 text-center">
+                        {permission ? <input type="checkbox" aria-label={`${prettify(module.name)} ${prettify(action)}`} checked={selectedIds.has(permission.id)} onChange={(event) => togglePermission(permission.id, event.target.checked)} className="h-3.5 w-3.5 cursor-pointer accent-blue-600" /> : <span className="text-xs text-slate-300">—</span>}
+                      </td>;
+                    })}
+                  </tr>;
+                })}
+                {!filteredModules.length && <tr><td colSpan={actions.length + 1} className="px-4 py-8 text-center text-xs text-slate-500">No matching modules or permissions.</td></tr>}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
       <aside className="flex flex-col gap-3 xl:sticky xl:top-4">
