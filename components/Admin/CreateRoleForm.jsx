@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Shield02Icon, Search01Icon, ArrowLeft01Icon, CheckmarkCircle02Icon, Layers01Icon, UserGroupIcon, Building03Icon, LockKeyIcon } from "@hugeicons/core-free-icons";
@@ -33,7 +34,6 @@ export default function CreateRoleForm() {
   const [template, setTemplate] = useState("");
   const [permissions, setPermissions] = useState(() => initialPermissions());
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(PERMISSION_GROUPS.map((group) => group.category));
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
 
@@ -42,7 +42,6 @@ export default function CreateRoleForm() {
   const selectedCount = Object.values(permissions).reduce((total, actions) => total + actions.length, 0);
   const enabledModules = Object.values(permissions).filter((actions) => actions.length > 0).length;
   const togglePermission = (moduleId, action, checked) => setPermissions((current) => ({ ...current, [moduleId]: checked ? [...new Set([...(current[moduleId] || []), action])] : (current[moduleId] || []).filter((item) => item !== action) }));
-  const toggleModule = (module, checked) => setPermissions((current) => ({ ...current, [module.id]: checked ? [...module.actions] : [] }));
   const toggleGroup = (group, checked) => setPermissions((current) => ({ ...current, ...Object.fromEntries(group.modules.map((module) => [module.id, checked ? [...module.actions] : []])) }));
   const applyTemplate = (value) => { setTemplate(value); setPermissions(initialPermissions(value)); };
   const submit = () => {
@@ -74,7 +73,34 @@ export default function CreateRoleForm() {
         <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
           <div className="flex flex-col justify-between gap-3 border-b border-header-muted p-4 lg:flex-row lg:items-center"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-violet-50 text-violet-700"><HugeiconsIcon icon={Layers01Icon} size={17} /></span><div><h2 className="text-sm font-semibold text-slate-900">Module permissions</h2><p className="mt-0.5 text-[10px] text-slate-500">Choose exactly which actions this role can perform.</p></div></div><div className="flex flex-wrap gap-2"><label className="relative"><HugeiconsIcon icon={Search01Icon} size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a module..." className="h-9 w-full rounded-[6px] border border-header-muted pl-8 pr-2 text-[11px] outline-none focus:border-primary-light sm:w-48" /></label><button type="button" onClick={() => setPermissions(Object.fromEntries(allModules.map((module) => [module.id, [...module.actions]])))} className="h-9 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Select all</button><button type="button" onClick={() => setPermissions(initialPermissions())} className="h-9 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Clear all</button></div></div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-header-muted bg-slate-50/70 px-4 py-2.5"><div className="flex items-center gap-4 text-[10px] text-slate-600"><span><b className="text-slate-900">{enabledModules}</b> / {allModules.length} modules enabled</span><span><b className="text-slate-900">{selectedCount}</b> permissions selected</span></div><span className="text-[9px] text-slate-400">Unavailable actions are disabled per module</span></div>
-          <div className="divide-y divide-slate-100">{filteredGroups.map((group) => { const expandedGroup = expanded.includes(group.category); const groupActions = group.modules.flatMap((module) => permissions[module.id] || []); const totalActions = group.modules.reduce((total, module) => total + module.actions.length, 0); return <div key={group.category}><div className="flex items-center justify-between gap-3 bg-white px-4 py-3"><button type="button" onClick={() => setExpanded((current) => expandedGroup ? current.filter((item) => item !== group.category) : [...current, group.category])} className="flex min-w-0 items-center gap-2 text-left"><span className="text-[11px] text-slate-400">{expandedGroup ? "▾" : "▸"}</span><span><span className="block text-xs font-semibold text-slate-900">{group.category}</span><span className="mt-0.5 block text-[9px] text-slate-500">{group.description}</span></span></button><label className="flex shrink-0 items-center gap-2 text-[9px] font-semibold text-slate-600"><Toggle label={`Select all ${group.category} permissions`} checked={totalActions > 0 && groupActions.length === totalActions} onChange={(checked) => toggleGroup(group, checked)} />Select group</label></div>{expandedGroup && <div className="overflow-x-auto border-t border-slate-100"><table className="w-full min-w-[690px] text-left"><thead className="bg-slate-50"><tr><th className="px-4 py-2 text-[9px] font-semibold uppercase tracking-wide text-slate-500">Module</th>{ACTIONS.map((action) => <th key={action} className="px-2 py-2 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-500">{action}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{group.modules.map((module) => <tr key={module.id} className="hover:bg-slate-50/60"><td className="px-4 py-2.5"><p className="text-[11px] font-semibold text-slate-800">{module.name}</p><p className="mt-0.5 text-[9px] text-slate-500">{module.description}</p></td>{ACTIONS.map((action) => { const allowed = module.actions.includes(action); return <td key={action} className="px-2 py-2.5 text-center"><Toggle label={`${module.name} ${action}`} checked={(permissions[module.id] || []).includes(action)} disabled={!allowed} onChange={(checked) => togglePermission(module.id, action, checked)} /></td>; })}</tr>)}</tbody></table></div>}</div>; })}</div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-600">Module</th>
+                  {ACTIONS.map((action) => <th key={action} className="px-2 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">{action}</th>)}
+                  <th className="px-3 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">All</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredGroups.map((group) => <React.Fragment key={group.category}>
+                  <tr className="bg-slate-50/70">
+                    <td colSpan={ACTIONS.length + 2} className="px-4 py-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div><p className="text-[10px] font-semibold text-slate-800">{group.category}</p><p className="text-[9px] text-slate-500">{group.description}</p></div>
+                        <label className="flex items-center gap-2 text-[9px] font-semibold text-slate-600"><Toggle label={`Select all ${group.category} permissions`} checked={group.modules.every((module) => module.actions.every((action) => (permissions[module.id] || []).includes(action)))} onChange={(checked) => toggleGroup(group, checked)} />Select group</label>
+                      </div>
+                    </td>
+                  </tr>
+                  {group.modules.map((module) => <tr key={module.id} className="hover:bg-slate-50/60">
+                    <td className="px-4 py-2.5"><p className="text-[11px] font-semibold text-slate-800">{module.name}</p><p className="mt-0.5 text-[9px] text-slate-500">{module.description}</p></td>
+                    {ACTIONS.map((action) => { const allowed = module.actions.includes(action); return <td key={action} className="px-2 py-2.5 text-center"><Toggle label={`${module.name} ${action}`} checked={(permissions[module.id] || []).includes(action)} disabled={!allowed} onChange={(checked) => togglePermission(module.id, action, checked)} /></td>; })}
+                    <td className="px-3 py-2.5 text-center"><Toggle label={`Select all ${module.name} permissions`} checked={module.actions.length > 0 && module.actions.every((action) => (permissions[module.id] || []).includes(action))} onChange={(checked) => setPermissions((current) => ({ ...current, [module.id]: checked ? [...module.actions] : [] }))} /></td>
+                  </tr>)}
+                </React.Fragment>)}
+              </tbody>
+            </table>
+          </div>
           {errors.permissions && <p className="border-t border-rose-100 bg-rose-50 px-4 py-2 text-[10px] text-rose-700">{errors.permissions}</p>}
           <div className="border-t border-header-muted bg-slate-50/60 px-4 py-3 text-[9px] leading-4 text-slate-500">Permission selections are a UI preview. Final permission keys and validation rules will be aligned with the backend permission catalog during API integration.</div>
         </section>
