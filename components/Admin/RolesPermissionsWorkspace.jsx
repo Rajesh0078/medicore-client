@@ -193,11 +193,11 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                       <table className="w-full min-w-172.5 border-collapse text-left">
                         <thead className="bg-slate-50">
                           <tr>
-                            <th className="w-9 px-2 py-2">
-                              <input type="checkbox" aria-label="Select all modules" checked={Boolean(permissionState.all)} onChange={(e) => setPermissionState(e.target.checked ? { all: true } : {})} />
-                            </th>
                             <th className="min-w-40 px-2 py-2 text-[10px] font-semibold text-slate-700">
                               Module
+                            </th>
+                            <th className="px-2 py-2 text-center text-[10px] font-semibold text-slate-700">
+                              Granted
                             </th>
                             {
                               ["View", "Create", "Edit", "Delete", "Export", "Manage"].map((action) => <th key={action} className="px-2 py-2 text-center text-[10px] font-semibold text-slate-700">
