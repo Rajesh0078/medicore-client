@@ -3,6 +3,8 @@ import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 import EditRoleForm from "@/components/Admin/EditRoleForm";
 
+export const dynamic = "force-dynamic";
+
 export default async function EditRolePage({ params }) {
   const { id } = await params;
   const [rolesResponse, permissionsResponse] = await Promise.all([
