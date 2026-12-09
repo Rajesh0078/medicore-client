@@ -8,6 +8,17 @@ import { updateRoleAction } from "@/lib/actions/admin/rolesAction";
 
 const prettify = (value = "") => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+const ACTIONS = ["view", "create", "edit", "delete", "export", "manage"];
+
+const getPermissionAction = (permission) => {
+  if (permission.action) return String(permission.action).toLowerCase();
+
+  const segments = String(permission.code || "").toLowerCase().split(/[:._-]/);
+  return segments.find((segment) => ACTIONS.includes(segment))
+    || segments[segments.length - 1]
+    || "other";
+};
+
 export default function EditRoleForm({ role, allPermissions = {} }) {
   const modules = useMemo(() => Object.entries(allPermissions).map(([name, permissions]) => ({ name, permissions: permissions || [] })), [allPermissions]);
   const initialIds = useMemo(() => Object.values(role.permissions || {}).flat().map((permission) => permission.id), [role]);
@@ -21,7 +32,11 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
   const [saved, setSaved] = useState(false);
 
   const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => String(permission.code || "").toLowerCase().includes(query.toLowerCase())));
-  const actionColumns = [...new Set(modules.flatMap((module) => module.permissions.map(getPermissionAction)))].sort((a, b) => ACTIONS.indexOf(a) - ACTIONS.indexOf(b));
+  const actionColumns = [...new Set(modules.flatMap((module) => module.permissions.map(getPermissionAction)))].sort((a, b) => {
+    const aIndex = ACTIONS.indexOf(a);
+    const bIndex = ACTIONS.indexOf(b);
+    return (aIndex === -1 ? ACTIONS.length : aIndex) - (bIndex === -1 ? ACTIONS.length : bIndex);
+  });
   const selectedCount = selectedIds.size;
   const togglePermission = (id, checked) => setSelectedIds((current) => {
     const next = new Set(current);
