@@ -233,9 +233,14 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                     <p className="mt-1 max-w-2xl text-xs text-slate-600">{selectedRole._description}</p>
                     <p className="mt-1 text-[10px] text-slate-400">Role ID: {selectedRole.id}</p>
                   </div>
-                  <Link href={`/admin/roles-permissions/edit/${selectedRole.id}`} className="inline-flex h-8 shrink-0 items-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                    <HugeiconsIcon icon={Edit02Icon} size={15} />Edit role
-                  </Link>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Link href={`/admin/roles-permissions/view/${selectedRole.id}`} className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                      View details
+                    </Link>
+                    <Link href={`/admin/roles-permissions/edit/${selectedRole.id}`} className="inline-flex h-8 items-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                      <HugeiconsIcon icon={Edit02Icon} size={15} />Edit role
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 border-b border-header-muted bg-slate-50/60 p-3 sm:grid-cols-4">
