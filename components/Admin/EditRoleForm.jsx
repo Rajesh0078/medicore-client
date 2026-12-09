@@ -8,6 +8,17 @@ import { updateRoleAction } from "@/lib/actions/admin/rolesAction";
 
 const prettify = (value = "") => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
+const ACTIONS = ["view", "create", "edit", "delete", "export", "manage"];
+
+const getPermissionAction = (permission) => {
+  if (permission.action) return String(permission.action).toLowerCase();
+
+  const segments = String(permission.code || "").toLowerCase().split(/[:._-]/);
+  return segments.find((segment) => ACTIONS.includes(segment))
+    || segments[segments.length - 1]
+    || "other";
+};
+
 export default function EditRoleForm({ role, allPermissions = {} }) {
   const modules = useMemo(() => Object.entries(allPermissions).map(([name, permissions]) => ({ name, permissions: permissions || [] })), [allPermissions]);
   const initialIds = useMemo(() => Object.values(role.permissions || {}).flat().map((permission) => permission.id), [role]);
