@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Shield02Icon,
@@ -34,21 +33,6 @@ const dateLabel = (value) => {
 const roleScope = (role) => role.system_generated || role.organization_id == null ? "Platform" : "Organization";
 const initials = (name) => String(name || "R").trim().slice(0, 1).toUpperCase();
 
-const MODULES = [
-  { name: "Dashboard", actions: ["view"] },
-  { name: "Organizations", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Facilities", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Departments", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Staff & Users", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Work Orders", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Inventory", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Assets", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Pharmacy", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Laboratory", actions: ["view", "create", "edit", "delete", "export", "manage"] },
-  { name: "Reports & Analytics", actions: ["view", "export"] },
-  { name: "Settings", actions: ["view", "edit", "manage"] },
-];
-
 const DEMO_USERS = [
   { name: "Ananya Reddy", email: "ananya.reddy@sunrisehealth.in", facility: "Sunrise Multispeciality Hospital", status: "Active" },
   { name: "Kiran Kumar", email: "kiran.kumar@sunrisehealth.in", facility: "Sunrise City Clinic", status: "Active" },
@@ -70,7 +54,8 @@ function EmptyTab({ title, description }) {
   return <div className="flex min-h-75 flex-col items-center justify-center px-6 text-center"><span className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-slate-100 text-slate-500"><HugeiconsIcon icon={LockKeyIcon} size={23} /></span><h3 className="mt-3 text-sm font-semibold text-slate-800">{title}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500">{description}</p></div>;
 }
 
-export default function RolesPermissionsWorkspace({ roles = [], loadError = null, demoMode = false }) {
+export default function RolesPermissionsWorkspace({ roles = [], allPermissions = {}, loadError = null, demoMode = false }) {
+  const MODULES = Object.entries(allPermissions).map(([key, val]) => ({ name: key, actions: val.map(v => v.code) }));
   const [activeTab, setActiveTab] = useState("roles");
   const [detailTab, setDetailTab] = useState("permissions");
   const [selectedId, setSelectedId] = useState(roles.find((role) => role.name === "Facility Admin")?.id ?? roles[0]?.id ?? null);
@@ -93,6 +78,13 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
   }), [normalizedRoles, search, scope]);
 
   const selectedRole = normalizedRoles.find((role) => String(role.id) === String(selectedId)) || filteredRoles[0] || normalizedRoles[0] || null;
+
+  const totalModules = Object.keys(selectedRole.permissions).length;
+
+  const totalPermissions = Object.values(selectedRole.permissions).reduce(
+    (total, modulePermissions) => total + modulePermissions.length,
+    0
+  );
   const activeCount = normalizedRoles.filter((role) => role.is_active).length;
   const platformCount = normalizedRoles.filter((role) => role._scope === "Platform").length;
   const organizationCount = normalizedRoles.filter((role) => role._scope === "Organization").length;
@@ -118,8 +110,6 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
         )}
       </nav>
 
-      {demoMode && <div className="flex items-center gap-2 rounded-[6px] border border-blue-200 bg-blue-50 px-3 py-2 text-[10px] text-blue-800"><span className="h-1.5 w-1.5 rounded-full bg-blue-600" /> Demo data preview · Sample roles, assignments, and permission grants for UI review only. No changes are saved.</div>}
-
       {activeTab === "roles" ? (
         <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(330px,0.78fr)_minmax(0,1.35fr)]">
           <section className="min-w-0 overflow-hidden rounded-[6px] border border-header-muted bg-white">
@@ -136,10 +126,10 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
                 return <div key={role.id} className={`group relative flex w-full items-center gap-2.5 px-3 py-3 text-left transition-colors ${selected ? "bg-blue-50/80" : "hover:bg-slate-50"}`}>
                   {selected && <span className="absolute inset-y-0 left-0 w-0.75 bg-blue-600" />}
                   <button type="button" onClick={() => { setSelectedId(role.id); setDetailTab("permissions"); }} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border text-xs font-bold ${selected ? "border-blue-200 bg-white text-blue-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}>{initials(role._name)}</span>
-                    <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-1.5"><span className="truncate text-xs font-semibold text-slate-900">{role._name}</span><span className={`rounded-[4px] px-1.5 py-0.5 text-[9px] font-semibold ${role._scope === "Platform" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>{role._scope}</span></span><span className="mt-1 block truncate text-[10px] text-slate-500">{role._description}</span></span>
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border text-xs font-bold ${selected ? "border-blue-200 bg-white text-blue-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}>{initials(role.name)}</span>
+                    <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-1.5"><span className="truncate text-xs font-semibold text-slate-900 capitalize">{role.name?.replaceAll('_', ' ')}</span><span className={`rounded-[4px] px-1.5 py-0.5 text-[9px] font-semibold ${role._scope === "Platform" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>{role._scope}</span></span><span className="mt-1 block truncate text-[10px] text-slate-500">{role._description}</span></span>
                   </button>
-                  <div className="relative flex shrink-0 items-center gap-2"><span className={`rounded-[4px] px-1.5 py-1 text-[9px] font-semibold ${role.is_active ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-500"}`}>{role.is_active ? "Active" : "Inactive"}</span><button type="button" aria-label={`More actions for ${role._name}`} onClick={() => setMenuRoleId((current) => current === role.id ? null : role.id)} className="flex h-7 w-7 items-center justify-center rounded-[5px] text-slate-500 hover:bg-slate-200"><HugeiconsIcon icon={MoreHorizontalIcon} size={18} /></button>{menuRoleId === role.id && <div className="absolute right-0 top-8 z-20 w-36 rounded-[6px] border border-header-muted bg-white p-1"><button type="button" onClick={() => { setSelectedId(role.id); setMenuRoleId(null); }} className="w-full rounded-[4px] px-2 py-2 text-left text-[11px] text-slate-700 hover:bg-slate-50">View details</button><button type="button" disabled className="w-full rounded-[4px] px-2 py-2 text-left text-[11px] text-slate-400" title="Role editing API is not implemented">Edit role</button></div>}</div>
+                  <div className="relative flex shrink-0 items-center gap-2"><span className={`rounded-[4px] px-1.5 py-1 text-[9px] font-semibold ${role.is_active ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-500"}`}>{role.is_active ? "Active" : "Inactive"}</span><button type="button" aria-label={`More actions for ${role.name}`} onClick={() => setMenuRoleId((current) => current === role.id ? null : role.id)} className="flex h-7 w-7 items-center justify-center rounded-[5px] text-slate-500 hover:bg-slate-200"><HugeiconsIcon icon={MoreHorizontalIcon} size={18} /></button>{menuRoleId === role.id && <div className="absolute right-0 top-8 z-20 w-36 rounded-[6px] border border-header-muted bg-white p-1"><button type="button" onClick={() => { setSelectedId(role.id); setMenuRoleId(null); }} className="w-full rounded-[4px] px-2 py-2 text-left text-[11px] text-slate-700 hover:bg-slate-50">View details</button><button type="button" disabled className="w-full rounded-[4px] px-2 py-2 text-left text-[11px] text-slate-400" title="Role editing API is not implemented">Edit role</button></div>}</div>
                 </div>;
               })}
               {filteredRoles.length === 0 && <div className="px-4 py-12 text-center text-xs text-slate-500">{loadError ? "Role records are unavailable." : "No roles match the current search and scope."}</div>}
@@ -156,8 +146,8 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-slate-900">
-                        {selectedRole._name}
+                      <h3 className="text-base font-semibold text-slate-900 capitalize">
+                        {selectedRole._name.replaceAll('_', ' ')}
                       </h3>
                       <span className={`rounded-full px-2 py-1 text-[9px] font-semibold ${selectedRole._scope === "Platform" ? "bg-violet-50 text-violet-700" : "bg-sky-50 text-sky-700"}`}>
                         {selectedRole._scope} scope
@@ -174,15 +164,75 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
                 <button type="button" disabled title="Role update endpoint is not implemented yet" className="inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs! font-semibold text-slate-400"><span>✎</span>Edit Role</button>
               </div>
               <div className="grid grid-cols-2 gap-2 border-b border-header-muted bg-slate-50/60 p-3 sm:grid-cols-4">
+                <Metric label="Total Modules" value={totalModules ?? "—"} note="Modules" icon={UserGroupIcon} tone="bg-sky-50 text-sky-700" />
+                <Metric label="Permissions" value={totalPermissions ?? "—"} note="Sample grants" icon={Layers01Icon} tone="bg-violet-50 text-violet-700" />
                 <Metric label="Assigned users" value={assignedUserCount ?? "—"} note="Sample assignments" icon={UserGroupIcon} tone="bg-sky-50 text-sky-700" />
-                <Metric label="Permissions" value={permissionCount ?? "—"} note="Sample grants" icon={Layers01Icon} tone="bg-violet-50 text-violet-700" />
-                <Metric label="Role scope" value={selectedRole._scope} note={selectedRole.organization_id == null ? "Global role" : `Organization #${selectedRole.organization_id}`} icon={Shield02Icon} tone="bg-blue-50 text-blue-700" />
                 <Metric label="Last updated" value={dateLabel(selectedRole.updated_at).split(",")[0]} note={dateLabel(selectedRole.updated_at).includes(",") ? dateLabel(selectedRole.updated_at).split(",").slice(1).join(",") : "Timestamp unavailable"} icon={Calendar03Icon} tone="bg-amber-50 text-amber-700" />
               </div>
               <div className="flex flex-wrap gap-1 border-b border-header-muted">
                 {[["permissions", "Permissions", Shield02Icon], ["assigned-users", "Assigned Users", UserGroupIcon], ["details", "Role Details", CheckmarkCircle02Icon], ["activity", "Activity Logs", Clock01Icon]].map(([id, label, Icon]) => <button key={id} type="button" onClick={() => setDetailTab(id)} className={`inline-flex h-9 items-center gap-2 border-b-2 px-2 md:px-4! text-xs! font-semibold ${detailTab === id ? "border-blue-600 bg-blue-50/70 text-blue-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`}><HugeiconsIcon icon={Icon} size={16} />{label}</button>)}
               </div>
-              {detailTab === "permissions" && <div className="p-3 sm:p-4"><div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center"><div><h4 className="text-sm font-semibold text-slate-900">Module permissions</h4><p className="mt-1 text-[10px] text-slate-500">Configure what this role can do within each module.</p></div><div className="flex gap-2"><button type="button" onClick={() => setPermissionState({})} className="h-8 rounded-[6px] border border-header-muted px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Reset demo</button><button type="button" onClick={() => setPermissionState({ all: true })} className="h-8 rounded-[6px] border border-header-muted px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50">Select all</button></div></div><div className="overflow-x-auto rounded-[6px] border border-header-muted"><table className="w-full min-w-172.5 border-collapse text-left"><thead className="bg-slate-50"><tr><th className="w-9 px-2 py-2"><input type="checkbox" aria-label="Select all modules" checked={Boolean(permissionState.all)} onChange={(e) => setPermissionState(e.target.checked ? { all: true } : {})} /></th><th className="min-w-40 px-2 py-2 text-[10px] font-semibold text-slate-700">Module</th>{["View", "Create", "Edit", "Delete", "Export", "Manage"].map((action) => <th key={action} className="px-2 py-2 text-center text-[10px] font-semibold text-slate-700">{action}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{MODULES.map((module, index) => <tr key={module.name} className="hover:bg-slate-50/70"><td className="px-2 py-2"><input type="checkbox" aria-label={`Select ${module.name}`} defaultChecked={index < 8} /></td><td className="px-2 py-2"><span className="text-[11px] font-medium text-slate-800">{module.name}</span></td>{["view", "create", "edit", "delete", "export", "manage"].map((action) => { const allowed = module.actions.includes(action); const key = `${module.name}:${action}`; const checked = permissionState.all ? allowed : permissionState[key] ?? (allowed && (action === "view" || (selectedRole?.id === 3 && ["create", "edit"].includes(action)) || (selectedRole?.id === 1 && action !== "delete"))); return <td key={action} className="px-2 py-2 text-center"><input type="checkbox" aria-label={`${action} permission for ${module.name}`} disabled={!allowed} checked={Boolean(checked)} onChange={(e) => setPermissionState((current) => ({ ...current, [key]: e.target.checked }))} className="h-4 w-4 accent-blue-600 disabled:opacity-20" /></td>; })}</tr>)}</tbody></table></div><p className="mt-2 text-[9px] text-slate-400">Illustrative permission matrix. Checkbox changes are local to this preview and are not persisted.</p></div>}
+              {
+                detailTab === "permissions" && (
+                  <div className="p-3 sm:p-4">
+                    <div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                      <div>
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          Module permissions
+                        </h4>
+                        <p className="mt-1 text-[10px] text-slate-500">
+                          Configure what this role can do within each module.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="overflow-x-auto rounded-[6px] border border-header-muted">
+                      <table className="w-full min-w-172.5 border-collapse text-left">
+                        <thead className="bg-slate-50">
+                          <tr>
+                            <th className="w-9 px-2 py-2">
+                              <input type="checkbox" aria-label="Select all modules" checked={Boolean(permissionState.all)} onChange={(e) => setPermissionState(e.target.checked ? { all: true } : {})} />
+                            </th>
+                            <th className="min-w-40 px-2 py-2 text-[10px] font-semibold text-slate-700">
+                              Module
+                            </th>
+                            {
+                              ["View", "Create", "Edit", "Delete", "Export", "Manage"].map((action) => <th key={action} className="px-2 py-2 text-center text-[10px] font-semibold text-slate-700">
+                                {action}
+                              </th>)
+                            }
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {MODULES.map((module, index) =>
+                            <tr key={module.name} className="hover:bg-slate-50/70">
+                              <td className="px-2 py-2">
+                                <input className="mt-1.5" type="checkbox" aria-label={`Select ${module.name}`} defaultChecked={index < 8} />
+                              </td>
+                              <td className="px-2 py-2">
+                                <span className="text-[11px] font-medium text-slate-800 capitalize">
+                                  {module.name}
+                                </span>
+                              </td>
+                              {
+                                ["view", "create", "edit", "delete", "export", "manage"].map((action) => {
+                                  const allowed = module.actions.includes(action);
+                                  const key = `${module.name}:${action}`;
+                                  const checked = permissionState.all ? allowed : permissionState[key] ?? (allowed && (action === "view" || (selectedRole?.id === 3 && ["create", "edit"].includes(action)) || (selectedRole?.id === 1 && action !== "delete")));
+                                  return <td key={action} className="px-2 py-2 text-center">
+                                    <input type="checkbox" aria-label={`${action} permission for ${module.name}`} disabled={!allowed} checked={Boolean(checked)} onChange={(e) => setPermissionState((current) => ({ ...current, [key]: e.target.checked }))} className="h-4 w-4 mt-1 accent-blue-600 disabled:opacity-20" />
+                                  </td>;
+                                })}
+                            </tr>)
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="mt-2 text-[9px] text-slate-400">
+                      Illustrative permission matrix. Checkbox changes are local to this preview and are not persisted.
+                    </p>
+                  </div>
+                )
+              }
               {detailTab === "assigned-users" && <div className="p-4"><div className="mb-3 flex items-center justify-between"><div><h4 className="text-sm font-semibold text-slate-900">Assigned users</h4><p className="mt-1 text-[10px] text-slate-500">People currently assigned to this role in the sample workspace.</p></div><span className="rounded-[5px] bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700">{assignedUserCount ?? 4} sample assignments</span></div><div className="overflow-x-auto rounded-[6px] border border-header-muted"><table className="w-full min-w-130 text-left"><thead className="bg-slate-50"><tr>{["User", "Facility", "Status"].map((x) => <th key={x} className="px-3 py-2 text-[10px] font-semibold text-slate-700">{x}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{DEMO_USERS.map((user) => <tr key={user.email}><td className="px-3 py-2"><p className="text-[11px] font-semibold text-slate-800">{user.name}</p><p className="text-[10px] text-slate-500">{user.email}</p></td><td className="px-3 py-2 text-[10px] text-slate-600">{user.facility}</td><td className="px-3 py-2"><span className={`rounded-[5px] px-2 py-1 text-[9px] font-semibold ${user.status === "Active" ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>{user.status}</span></td></tr>)}</tbody></table></div><p className="mt-2 text-[9px] text-slate-400">Sample users for layout preview only.</p></div>}
               {detailTab === "details" && <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2"><div className="rounded-[6px] border border-header-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Role identity</p><p className="mt-2 text-xs font-semibold text-slate-800">{selectedRole._name}</p><p className="mt-1 text-[10px] text-slate-500">ID: {selectedRole.id}</p></div><div className="rounded-[6px] border border-header-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Description</p><p className="mt-2 text-xs text-slate-700">{selectedRole._description}</p></div><div className="rounded-[6px] border border-header-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Scope</p><p className="mt-2 text-xs font-semibold text-slate-800">{selectedRole._scope}</p><p className="mt-1 text-[10px] text-slate-500">{selectedRole.organization_id == null ? "Global platform role" : `Organization ID: ${selectedRole.organization_id}`}</p></div><div className="rounded-[6px] border border-header-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Lifecycle</p><p className="mt-2 text-xs text-slate-700">Created: {dateLabel(selectedRole.created_at)}</p><p className="mt-1 text-xs text-slate-700">Updated: {dateLabel(selectedRole.updated_at)}</p></div></div>}
               {detailTab === "activity" && <div className="space-y-3 p-4"><div><h4 className="text-sm font-semibold text-slate-900">Role activity</h4><p className="mt-1 text-[10px] text-slate-500">Recent changes associated with this role.</p></div>{DEMO_ACTIVITY.map((item, index) => <div key={item.action + item.time} className="flex gap-3 border-b border-slate-100 pb-3 last:border-0"><span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600"><HugeiconsIcon icon={index === 0 ? Shield02Icon : index === 1 ? UserGroupIcon : Layers01Icon} size={16} /></span><div className="min-w-0 flex-1"><p className="text-[11px] font-semibold text-slate-800">{item.action}</p><p className="mt-0.5 text-[10px] text-slate-600">{item.detail}</p><p className="mt-1 text-[9px] text-slate-400">{item.actor} · {item.time}</p></div></div>)}<p className="text-[9px] text-slate-400">Illustrative activity entries. Not connected to the audit log API.</p></div>}
@@ -191,7 +241,6 @@ export default function RolesPermissionsWorkspace({ roles = [], loadError = null
         </div>
       ) : activeTab === "permission-sets" ? <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">{[{ name: "Clinical Operations", desc: "Common permissions for clinical departments and care teams.", count: 32, modules: "Patients, appointments, departments" }, { name: "Facility Operations", desc: "Operational access for facility administrators and coordinators.", count: 46, modules: "Facilities, assets, work orders" }, { name: "Read-only Audit", desc: "View and export access for compliance and audit users.", count: 18, modules: "Reports, audit logs, documents" }].map((set) => <section key={set.name} className="rounded-[6px] border border-header-muted bg-white p-4"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-violet-50 text-violet-700"><HugeiconsIcon icon={Layers01Icon} size={19} /></span><span className="text-[10px] font-semibold text-slate-500">{set.count} permissions</span></div><h3 className="mt-3 text-sm font-semibold text-slate-900">{set.name}</h3><p className="mt-1 min-h-9 text-[11px] leading-4 text-slate-600">{set.desc}</p><p className="mt-3 border-t border-slate-100 pt-2 text-[10px] text-slate-500">{set.modules}</p><span className="mt-3 inline-flex rounded-[5px] bg-blue-50 px-2 py-1 text-[9px] font-semibold text-blue-700">Demo permission set</span></section>)}</div> : <section className="overflow-x-auto rounded-[6px] border border-header-muted bg-white"><div className="border-b border-header-muted px-4 py-3"><h3 className="text-sm font-semibold text-slate-900">Role assignments</h3><p className="mt-1 text-[10px] text-slate-500">Sample role-to-user assignments across the organization.</p></div><table className="w-full min-w-162.5 text-left"><thead className="bg-slate-50"><tr>{["User", "Email", "Role", "Facility", "Status"].map((x) => <th key={x} className="px-3 py-2.5 text-[10px] font-semibold text-slate-700">{x}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{DEMO_USERS.map((user, index) => <tr key={user.email}><td className="px-3 py-3 text-[11px] font-semibold text-slate-800">{user.name}</td><td className="px-3 py-3 text-[10px] text-slate-600">{user.email}</td><td className="px-3 py-3 text-[10px] text-slate-700">{["Facility Admin", "Doctor", "Nurse", "Lab Technician"][index]}</td><td className="px-3 py-3 text-[10px] text-slate-600">{user.facility}</td><td className="px-3 py-3 text-[10px] text-blue-700">{user.status}</td></tr>)}</tbody></table><p className="px-3 py-2 text-[9px] text-slate-400">Sample assignment records for UI preview only.</p></section>}
 
-      <div className="flex items-start gap-2 rounded-[6px] border border-slate-200 bg-slate-50 px-3 py-2.5"><span className="mt-0.5 text-slate-500"><HugeiconsIcon icon={LockKeyIcon} size={15} /></span><p className="text-[10px] leading-4 text-slate-500">Demo mode is enabled. All role, permission, user assignment, and activity information on this screen is illustrative and stored only in the page preview. API integration will replace this sample data in a later phase.</p></div>
     </main>
   );
 }

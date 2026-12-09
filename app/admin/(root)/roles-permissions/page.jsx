@@ -1,4 +1,6 @@
 import RolesPermissionsWorkspace from "@/components/Admin/RolesPermissionsWorkspace";
+import { apiFetch } from "@/lib/api/apiFetch";
+import { apiRoutes } from "@/lib/api/apiRoutes";
 
 const demoRoles = [
   { id: 1, name: "Platform Admin", description: "Full access to platform configuration, organizations, and governance.", system_generated: true, is_active: true, assigned_users_count: 3, permissions: Array(86).fill(true), created_at: "2026-01-12T09:00:00Z", updated_at: "2026-11-25T10:24:00Z" },
@@ -15,6 +17,21 @@ const demoRoles = [
   { id: 12, name: "Staff Member", description: "Access assigned workplace tools and personal work information.", organization_id: 101, is_active: false, assigned_users_count: 31, permissions: Array(16).fill(true), created_at: "2026-02-18T09:00:00Z", updated_at: "2026-11-12T10:00:00Z" },
 ];
 
-export default function RolesPermissionsPage() {
-  return <RolesPermissionsWorkspace roles={demoRoles} demoMode />;
+const getRoles = async () => {
+  const roles = await apiFetch(apiRoutes["get-roles"], {
+    method: 'GET'
+  })
+  return roles?.data || [];
+}
+
+const getPermissions = async () => {
+  const permissions = await apiFetch(apiRoutes["get-permissions"], {
+    method: 'GET'
+  })
+  return permissions?.data || [];
+}
+
+export default async function RolesPermissionsPage() {
+  const [permissions, roles] = await Promise.all([getPermissions(), getRoles()]);
+  return <RolesPermissionsWorkspace roles={roles} allPermissions={permissions} />;
 }
