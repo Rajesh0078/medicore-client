@@ -14,8 +14,24 @@ import {
 } from "@hugeicons/core-free-icons";
 import { createRoleAction } from "@/lib/actions/admin/rolesAction";
 
+const ACTIONS = ["read", "create", "update", "delete", "assign_permissions", "export", "manage"];
+
 const prettify = (value = "") =>
   String(value).replaceAll("_", " ").replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+const getPermissionAction = (permission) => {
+  if (permission.action) return String(permission.action).toLowerCase();
+  const code = String(permission.code || "").toLowerCase();
+  if (ACTIONS.includes(code)) return code;
+  const segments = code.split(/[:._-]/);
+  return segments.find((segment) => ACTIONS.includes(segment)) || segments[segments.length - 1] || "other";
+};
+
+const actionLabel = (action) => ({
+  read: "View",
+  update: "Update",
+  assign_permissions: "Assign permissions",
+}[action] || prettify(action));
 
 export default function CreateRoleForm({ allPermissions = {}, permissionLoadError = false }) {
   const router = useRouter();
@@ -27,21 +43,27 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
   const [saving, setSaving] = useState(false);
 
   const modules = useMemo(
-    () =>
-      Object.entries(allPermissions || {}).map(([moduleName, permissions]) => ({
-        name: moduleName,
-        permissions: Array.isArray(permissions) ? permissions : [],
-      })),
+    () => Object.entries(allPermissions || {}).map(([moduleName, permissions]) => ({
+      name: moduleName,
+      permissions: Array.isArray(permissions) ? permissions : [],
+    })),
     [allPermissions],
   );
 
-  const filteredModules = modules.filter(
-    (module) =>
-      !query ||
-      module.name.toLowerCase().includes(query.toLowerCase()) ||
-      module.permissions.some((permission) =>
-        String(permission.code || "").toLowerCase().includes(query.toLowerCase()),
-      ),
+  const actionColumns = useMemo(() => [...new Set(
+    modules.flatMap((module) => module.permissions.map(getPermissionAction)),
+  )].sort((a, b) => {
+    const aIndex = ACTIONS.indexOf(a);
+    const bIndex = ACTIONS.indexOf(b);
+    return (aIndex === -1 ? ACTIONS.length : aIndex) - (bIndex === -1 ? ACTIONS.length : bIndex);
+  }), [modules]);
+
+  const filteredModules = modules.filter((module) =>
+    !query
+    || module.name.toLowerCase().includes(query.toLowerCase())
+    || module.permissions.some((permission) =>
+      String(permission.code || "").toLowerCase().includes(query.toLowerCase()),
+    ),
   );
 
   const selectedCount = selectedIds.size;
@@ -74,22 +96,10 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
     setError("");
 
     const normalizedName = name.trim();
-    if (normalizedName.length < 2) {
-      setError("Role name must contain at least 2 characters.");
-      return;
-    }
-    if (normalizedName.length > 100) {
-      setError("Role name cannot exceed 100 characters.");
-      return;
-    }
-    if (description.trim().length > 500) {
-      setError("Description cannot exceed 500 characters.");
-      return;
-    }
-    if (selectedIds.size === 0) {
-      setError("Select at least one permission before creating this role.");
-      return;
-    }
+    if (normalizedName.length < 2) return setError("Role name must contain at least 2 characters.");
+    if (normalizedName.length > 100) return setError("Role name cannot exceed 100 characters.");
+    if (description.trim().length > 500) return setError("Description cannot exceed 500 characters.");
+    if (selectedIds.size === 0) return setError("Select at least one permission before creating this role.");
 
     setSaving(true);
     try {
@@ -104,14 +114,8 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
         return;
       }
 
-      const createdRoleId = result.data?.id;
-      if (createdRoleId != null) {
-        router.replace("/admin/roles-permissions");
-        router.refresh();
-      } else {
-        router.replace("/admin/roles-permissions");
-        router.refresh();
-      }
+      router.replace("/admin/roles-permissions");
+      router.refresh();
     } catch (submitError) {
       setError(submitError?.message || "Unable to create the role. Please try again.");
     } finally {
@@ -149,19 +153,19 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
       <form onSubmit={submit} className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-3">
           <section className="rounded-[6px] border border-header-muted bg-white p-4">
-            <div className="mb-4 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-slate-100 text-slate-700"><HugeiconsIcon icon={Shield02Icon} size={17} /></span>
-              <div><h2 className="text-sm font-semibold text-slate-900">Role information</h2><p className="mt-0.5 text-[10px] text-slate-500">Provide the role name and a clear description.</p></div>
+            <div className="mb-3 flex items-center border-b border-header-muted pb-2">
+              <span className="mr-2 h-5 w-1 rounded-[4px] bg-primary-light" />
+              <h2 className="text-xs font-semibold uppercase text-gray-600">Role information</h2>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-700">Role name <b className="text-rose-600">*</b></span>
-                <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required placeholder="e.g. Facility Operations Manager" className="h-10 rounded-[6px] border border-header-muted px-3 text-xs outline-none focus:border-primary-light" />
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-gray-700">Role name <b className="text-rose-600">*</b></span>
+                <input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required placeholder="e.g. Facility Operations Manager" className="h-8 w-full rounded-[6px] border border-header-muted px-3 text-xs font-semibold outline-none placeholder:font-light placeholder:text-slate-400 focus:border-primary-light/60" />
                 <span className="text-[9px] text-slate-400">{name.trim().length}/100 characters</span>
               </label>
-              <label className="flex flex-col gap-1.5 md:col-span-1">
-                <span className="text-[11px] font-semibold text-slate-700">Description</span>
-                <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Describe this role's responsibilities and access boundaries..." className="resize-y rounded-[6px] border border-header-muted px-3 py-2.5 text-xs outline-none focus:border-primary-light" />
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-gray-700">Description</span>
+                <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} placeholder="Describe this role's responsibilities and access boundaries..." className="min-h-20 resize-y rounded-[6px] border border-header-muted px-3 py-2 text-xs outline-none focus:border-primary-light/60" />
                 <span className="text-right text-[9px] text-slate-400">{description.length}/500 characters</span>
               </label>
             </div>
@@ -179,10 +183,10 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
               <div className="flex flex-wrap gap-2">
                 <label className="relative">
                   <HugeiconsIcon icon={Search01Icon} size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a module..." className="h-9 w-full rounded-[6px] border border-header-muted pl-8 pr-2 text-[11px] outline-none focus:border-primary-light sm:w-48" />
+                  <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a module..." className="h-8 w-full rounded-[6px] border border-header-muted pl-8 pr-2 text-[11px] outline-none focus:border-primary-light sm:w-48" />
                 </label>
-                <button type="button" onClick={() => setSelectedIds(new Set(modules.flatMap((module) => module.permissions.map((permission) => permission.id))))} className="h-9 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Select all</button>
-                <button type="button" onClick={() => setSelectedIds(new Set())} className="h-9 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Clear all</button>
+                <button type="button" onClick={() => setSelectedIds(new Set(modules.flatMap((module) => module.permissions.map((permission) => permission.id))))} className="h-8 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Select all</button>
+                <button type="button" onClick={() => setSelectedIds(new Set())} className="h-8 rounded-[6px] border border-header-muted px-3 text-[10px] font-semibold text-slate-700 hover:bg-slate-50">Clear all</button>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-header-muted bg-slate-50/70 px-4 py-2.5 text-[10px] text-slate-600">
@@ -191,26 +195,38 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
             </div>
             {modules.length ? (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px] text-left">
+                <table className="w-full min-w-[760px] text-left">
                   <thead className="bg-slate-50">
                     <tr>
                       <th className="px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-600">Module</th>
-                      <th className="px-3 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-600">Permission</th>
-                      <th className="px-3 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">Select</th>
-                      <th className="px-3 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">Module access</th>
+                      {actionColumns.map((action) => <th key={action} className="px-2 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">{actionLabel(action)}</th>)}
+                      <th className="px-3 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">All</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {filteredModules.map((module) => {
                       const selectedInModule = module.permissions.filter((permission) => selectedIds.has(permission.id)).length;
-                      return module.permissions.map((permission, index) => (
-                        <tr key={permission.id} className="hover:bg-slate-50/60">
-                          {index === 0 && <td rowSpan={module.permissions.length} className="min-w-36 px-4 py-3 align-top"><p className="text-[11px] font-semibold capitalize text-slate-800">{prettify(module.name)}</p><p className="mt-1 text-[9px] text-slate-500">{selectedInModule} of {module.permissions.length} selected</p></td>}
-                          <td className="px-3 py-2.5"><span className="text-[10px] font-medium text-slate-700">{prettify(permission.code)}</span></td>
-                          <td className="px-3 py-2.5 text-center"><input type="checkbox" aria-label={`${module.name} ${permission.code}`} checked={selectedIds.has(permission.id)} onChange={(event) => togglePermission(permission.id, event.target.checked)} className="h-4 w-4 cursor-pointer rounded accent-emerald-600" /></td>
-                          {index === 0 && <td rowSpan={module.permissions.length} className="px-3 py-2.5 text-center align-middle"><input type="checkbox" aria-label={`Select all ${module.name} permissions`} checked={module.permissions.length > 0 && selectedInModule === module.permissions.length} onChange={(event) => toggleModule(module, event.target.checked)} className="h-4 w-4 cursor-pointer rounded accent-emerald-600" /></td>}
+                      return (
+                        <tr key={module.name} className="hover:bg-slate-50/60">
+                          <td className="px-4 py-3">
+                            <p className="text-[11px] font-semibold capitalize text-slate-800">{prettify(module.name)}</p>
+                            <p className="mt-0.5 text-[9px] text-slate-500">{selectedInModule} of {module.permissions.length} selected</p>
+                          </td>
+                          {actionColumns.map((action) => {
+                            const permission = module.permissions.find((item) => getPermissionAction(item) === action);
+                            return (
+                              <td key={action} className="px-2 py-3 text-center">
+                                {permission ? (
+                                  <input type="checkbox" aria-label={`${prettify(module.name)} ${actionLabel(action)}`} checked={selectedIds.has(permission.id)} onChange={(event) => togglePermission(permission.id, event.target.checked)} className="h-3.5 w-3.5 cursor-pointer accent-blue-600" />
+                                ) : <span className="text-slate-300">—</span>}
+                              </td>
+                            );
+                          })}
+                          <td className="px-3 py-3 text-center">
+                            <input type="checkbox" aria-label={`Select all ${prettify(module.name)} permissions`} checked={module.permissions.length > 0 && selectedInModule === module.permissions.length} onChange={(event) => toggleModule(module, event.target.checked)} className="h-3.5 w-3.5 cursor-pointer accent-blue-600" />
+                          </td>
                         </tr>
-                      ));
+                      );
                     })}
                   </tbody>
                 </table>
@@ -251,8 +267,8 @@ export default function CreateRoleForm({ allPermissions = {}, permissionLoadErro
         <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-header-muted bg-white/95 px-4 py-3 backdrop-blur xl:col-span-2">
           <p className="text-[10px] text-slate-500">The role will be created under your current account's authorized scope.</p>
           <div className="flex gap-2">
-            <Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link>
-            <button type="submit" disabled={saving || modules.length === 0} className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+            <Link href="/admin/roles-permissions" className="inline-flex h-8 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link>
+            <button type="submit" disabled={saving || modules.length === 0 || !selectedCount} className="inline-flex h-8 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
               <HugeiconsIcon icon={Shield02Icon} size={15} />{saving ? "Creating..." : "Create Role"}
             </button>
           </div>
