@@ -117,11 +117,6 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
     null;
 
   const grantedByModule = selectedRole?.permissions || {};
-  const grantedIds = new Set(
-    Object.values(grantedByModule)
-      .flat()
-      .map((permission) => String(permission.id)),
-  );
   const grantedCount = Object.values(grantedByModule).reduce(
     (count, permissions) => count + (Array.isArray(permissions) ? permissions.length : 0),
     0,
