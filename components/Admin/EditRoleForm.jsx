@@ -20,24 +20,19 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
+  const permissionAction = (permission) => String(permission.action || permission.code || "").toLowerCase();
   const actions = useMemo(() => {
     const standardActions = ["view", "create", "edit", "delete", "export", "manage"];
-    const additionalActions = [...new Set(modules.flatMap((module) => module.permissions.map((permission) => permission.code)).filter((code) => !standardActions.includes(code)))];
+    const additionalActions = [...new Set(modules.flatMap((module) => module.permissions.map(permissionAction)).filter((action) => action && !standardActions.includes(action)))];
     return [...standardActions, ...additionalActions];
   }, [modules]);
-  const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => permission.code.toLowerCase().includes(query.toLowerCase())));
+  const filteredModules = modules.filter((module) => !query || module.name.toLowerCase().includes(query.toLowerCase()) || module.permissions.some((permission) => permissionAction(permission).includes(query.toLowerCase())));
   const selectedCount = selectedIds.size;
   const togglePermission = (id, checked) => setSelectedIds((current) => {
     const next = new Set(current);
     if (checked) next.add(id); else next.delete(id);
     return next;
   });
-  const toggleModule = (module, checked) => setSelectedIds((current) => {
-    const next = new Set(current);
-    module.permissions.forEach((permission) => checked ? next.add(permission.id) : next.delete(permission.id));
-    return next;
-  });
-
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -76,7 +71,7 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredModules.map((module) => {
-                  const permissionByAction = new Map(module.permissions.map((permission) => [permission.code, permission]));
+                  const permissionByAction = new Map(module.permissions.map((permission) => [permissionAction(permission), permission]));
                   return <tr key={module.name} className="hover:bg-slate-50/60">
                     <td className="px-4 py-3 text-xs font-semibold capitalize text-slate-800">{prettify(module.name)}</td>
                     {actions.map((action) => {
