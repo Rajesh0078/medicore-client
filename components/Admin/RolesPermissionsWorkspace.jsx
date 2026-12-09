@@ -23,7 +23,7 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
   return <main className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 pb-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h1 className="text-lg font-semibold text-slate-900">Roles &amp; Permissions</h1><p className="mt-1 text-xs text-slate-500">Manage role access and review permissions assigned to each role.</p></div>
-      <Link href="/admin/roles-permissions/create" className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-3 text-xs font-semibold text-white"><Shield02Icon size={16} />Create role</Link>
+      <Link href="/admin/roles-permissions/create" className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-3 text-xs font-semibold text-white"><HugeiconsIcon icon={Shield02Icon} size={16} />Create role</Link>
     </div>
     <div className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(300px,0.75fr)_minmax(0,1.5fr)]">
       <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
