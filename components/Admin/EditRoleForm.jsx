@@ -8,12 +8,16 @@ import { updateRoleAction } from "@/lib/actions/admin/rolesAction";
 
 const prettify = (value = "") => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const ACTIONS = ["view", "create", "edit", "delete", "export", "manage"];
+const ACTIONS = ["read", "create", "update", "delete", "assign_permissions", "export", "manage"];
+
+const actionLabel = (action) => ({ read: "View", update: "Update", assign_permissions: "Assign permissions" }[action] || prettify(action));
 
 const getPermissionAction = (permission) => {
   if (permission.action) return String(permission.action).toLowerCase();
 
-  const segments = String(permission.code || "").toLowerCase().split(/[:._-]/);
+  const code = String(permission.code || "").toLowerCase();
+  if (ACTIONS.includes(code)) return code;
+  const segments = code.split(/[:._-]/);
   return segments.find((segment) => ACTIONS.includes(segment))
     || segments[segments.length - 1]
     || "other";
@@ -81,22 +85,22 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-header-muted bg-white p-4"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-blue-50 text-blue-700"><HugeiconsIcon icon={Shield02Icon} size={22} /></span><div><h1 className="text-lg font-semibold text-slate-900">Edit role</h1><p className="mt-0.5 text-xs text-slate-500">Update role information and its assigned permissions.</p></div></div><span className="rounded-[5px] bg-slate-100 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">Role ID: {role.id}</span></section>
     <form onSubmit={submit} className="grid min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex min-w-0 flex-col gap-3">
-        <section className="rounded-[6px] border border-header-muted bg-white p-4"><h2 className="text-sm font-semibold text-slate-900">Role information</h2><p className="mb-4 mt-1 text-[10px] text-slate-500">Change the role name, description and status.</p>
+        <section className="rounded-[6px] border border-header-muted bg-white p-4"><div className="mb-3 flex items-center border-b border-header-muted pb-2"><span className="mr-2 h-5 w-1 rounded-[4px] bg-primary-light" /><h2 className="text-xs font-semibold uppercase text-gray-600">Role information</h2></div>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col gap-1.5"><span className="text-[11px] font-semibold text-slate-700">Role name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-10 rounded-[6px] border border-header-muted px-3 text-xs outline-none focus:border-primary-light" /></label>
-            <label className="flex flex-col gap-1.5"><span className="text-[11px] font-semibold text-slate-700">Status</span><select value={isActive ? "active" : "inactive"} onChange={(event) => setIsActive(event.target.value === "active")} className="h-10 rounded-[6px] border border-header-muted bg-white px-3 text-xs outline-none focus:border-primary-light"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-            <label className="flex flex-col gap-1.5 md:col-span-2"><span className="text-[11px] font-semibold text-slate-700">Description</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} className="rounded-[6px] border border-header-muted px-3 py-2.5 text-xs outline-none focus:border-primary-light" /></label>
+            <label className="flex flex-col gap-1"><span className="text-xs font-medium text-gray-700">Role name</span><input value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-8 rounded-[6px] border border-header-muted px-3 text-xs font-semibold outline-none focus:border-primary-light/60" /></label>
+            <label className="flex flex-col gap-1"><span className="text-xs font-medium text-gray-700">Status</span><select value={isActive ? "active" : "inactive"} onChange={(event) => setIsActive(event.target.value === "active")} className="h-8 rounded-[6px] border border-header-muted bg-white px-3 text-xs font-semibold outline-none focus:border-primary-light/60"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+            <label className="flex flex-col gap-1 md:col-span-2"><span className="text-xs font-medium text-gray-700">Description</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={500} rows={3} className="rounded-[6px] border border-header-muted px-3 py-2.5 text-xs outline-none focus:border-primary-light" /></label>
           </div>
         </section>
         <section className="overflow-hidden rounded-[6px] border border-header-muted bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-header-muted p-4"><div><h2 className="text-sm font-semibold text-slate-900">Module permissions</h2><p className="mt-1 text-[10px] text-slate-500">Select the actions this role is allowed to perform.</p></div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules or permissions..." className="h-9 w-full rounded-[6px] border border-header-muted px-3 text-[10px] outline-none focus:border-primary-light sm:w-64" /></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-header-muted p-4"><div><h2 className="text-sm font-semibold text-slate-900">Module permissions</h2><p className="mt-1 text-[10px] text-slate-500">Select the actions this role is allowed to perform.</p></div><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search modules or permissions..." className="h-8 w-full rounded-[6px] border border-header-muted px-3 text-[10px] outline-none focus:border-primary-light sm:w-64" /></div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-header-muted bg-slate-50/70 px-4 py-2.5 text-[10px] text-slate-600"><span><b className="text-slate-900">{selectedCount}</b> permissions selected</span><span>{modules.filter((module) => module.permissions.some((permission) => selectedIds.has(permission.id))).length} modules enabled</span></div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="px-4 py-3 text-[9px] font-semibold uppercase tracking-wide text-slate-600">Module</th>
-                  {actionColumns.map((action) => <th key={action} className="px-2 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">{prettify(action)}</th>)}
+                  {actionColumns.map((action) => <th key={action} className="px-2 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">{actionLabel(action)}</th>)}
                   <th className="px-3 py-3 text-center text-[9px] font-semibold uppercase tracking-wide text-slate-600">All</th>
                 </tr>
               </thead>
@@ -123,7 +127,7 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
         <section className="rounded-[6px] border border-header-muted bg-white p-4"><p className="text-[10px] leading-4 text-slate-600">Changes are saved to the role and recorded by the server&apos;s role audit log.</p></section>
       </aside>
       {error && <p role="alert" className="rounded-[6px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 xl:col-span-2">{error}</p>}
-      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-header-muted bg-white/95 px-4 py-3 backdrop-blur xl:col-span-2"><p className="text-[10px] text-slate-500">Review the selected permissions before saving.</p><div className="flex gap-2"><Link href="/admin/roles-permissions" className="inline-flex h-9 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link><button type="submit" disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button></div></div>
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border border-header-muted bg-white/95 px-4 py-3 backdrop-blur xl:col-span-2"><p className="text-[10px] text-slate-500">Review the selected permissions before saving.</p><div className="flex gap-2"><Link href="/admin/roles-permissions" className="inline-flex h-8 items-center rounded-[6px] border border-header-muted px-4 text-xs font-semibold text-slate-700">Cancel</Link><button type="submit" disabled={saving} className="inline-flex h-8 items-center gap-2 rounded-[6px] bg-primary-light px-4 text-xs font-semibold text-white disabled:opacity-60">{saving ? "Saving..." : "Save changes"}</button></div></div>
     </form>
 
   </main>;
