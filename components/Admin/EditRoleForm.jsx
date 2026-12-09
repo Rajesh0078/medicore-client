@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, Shield02Icon } from "@hugeicons/core-free-icons";
@@ -21,7 +20,6 @@ const getPermissionAction = (permission) => {
 };
 
 export default function EditRoleForm({ role, allPermissions = {} }) {
-  const router = useRouter();
   const modules = useMemo(() => Object.entries(allPermissions).map(([name, permissions]) => ({ name, permissions: permissions || [] })), [allPermissions]);
   const initialIds = useMemo(() => Object.values(role.permissions || {}).flat().map((permission) => permission.id), [role]);
   const [name, setName] = useState(role.name || "");
@@ -70,8 +68,7 @@ export default function EditRoleForm({ role, allPermissions = {} }) {
         return;
       }
 
-      router.replace("/admin/roles-permissions");
-      router.refresh();
+      window.location.assign("/admin/roles-permissions");
     } catch (submitError) {
       setError(submitError?.message || "Unable to update the role. Please try again.");
     } finally {
