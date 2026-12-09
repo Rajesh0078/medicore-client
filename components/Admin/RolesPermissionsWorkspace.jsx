@@ -29,12 +29,12 @@ const dateLabel = (value) => {
   return Number.isNaN(date.getTime())
     ? "Not available"
     : new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(date);
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date);
 };
 
 function MetricCard({ label, value, note, icon: Icon, tone = "blue" }) {
@@ -160,7 +160,7 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
             type="button"
             onClick={() => setActiveTab(tab.id)}
             aria-current={activeTab === tab.id ? "page" : undefined}
-            className={`inline-flex h-10 items-center gap-2 border-b-2 px-3 text-xs font-semibold transition-colors sm:px-4 ${activeTab === tab.id ? "border-blue-600 bg-blue-50/70 text-blue-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`}
+            className={`inline-flex h-9 items-center gap-2 border-b-2 px-3 text-xs! font-semibold transition-colors sm:px-4 ${activeTab === tab.id ? "border-blue-600 bg-blue-50/70 text-blue-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`}
           >
             <HugeiconsIcon icon={tab.icon} size={17} />
             {tab.label}
@@ -182,9 +182,9 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <label className="relative min-w-0 flex-1">
                   <HugeiconsIcon icon={Search01Icon} size={16} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search roles..." className="h-9 w-full rounded-[6px] border border-header-muted pl-8 pr-3 text-xs outline-none focus:border-primary-light" />
+                  <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search roles..." className="h-8 w-full rounded-[6px] border border-header-muted pl-8! pr-3 text-xs outline-none focus:border-primary-light" />
                 </label>
-                <select aria-label="Filter by scope" value={scope} onChange={(event) => setScope(event.target.value)} className="h-9 rounded-[6px] border border-header-muted bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-primary-light">
+                <select aria-label="Filter by scope" value={scope} onChange={(event) => setScope(event.target.value)} className="h-8 rounded-[6px] border border-header-muted bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-primary-light">
                   <option value="all">All scopes</option>
                   <option value="platform">Platform</option>
                   <option value="organization">Organization</option>
@@ -231,7 +231,6 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                       <span className={`rounded-[5px] px-2 py-1 text-[9px] font-semibold ${selectedRole.is_active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{selectedRole.is_active ? "Active" : "Inactive"}</span>
                     </div>
                     <p className="mt-1 max-w-2xl text-xs text-slate-600">{selectedRole._description}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">Role ID: {selectedRole.id}</p>
                   </div>
                   <Link href={`/admin/roles-permissions/edit/${selectedRole.id}`} className="inline-flex h-8 shrink-0 items-center gap-2 rounded-[6px] border border-header-muted px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                     <HugeiconsIcon icon={Edit02Icon} size={15} />Edit role
@@ -245,9 +244,9 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                   <MetricCard label="Last updated" value={dateLabel(selectedRole.updated_at)} icon={Calendar03Icon} tone="amber" />
                 </div>
 
-                <div className="flex flex-wrap gap-1 border-b border-header-muted px-2 pt-1">
+                <div className="flex flex-wrap gap-1 border-b border-header-muted">
                   {detailTabs.map((tab) => (
-                    <button key={tab.id} type="button" onClick={() => setDetailTab(tab.id)} className={`inline-flex h-10 items-center gap-2 border-b-2 px-2 text-[11px] font-semibold sm:px-3 ${detailTab === tab.id ? "border-blue-600 bg-blue-50/70 text-blue-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`}>
+                    <button key={tab.id} type="button" onClick={() => setDetailTab(tab.id)} className={`inline-flex h-9 items-center gap-2 border-b-2 px-2 text-xs! font-semibold sm:px-3 ${detailTab === tab.id ? "border-blue-600 bg-blue-50/70 text-blue-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`}>
                       <HugeiconsIcon icon={tab.icon} size={15} />{tab.label}
                     </button>
                   ))}
