@@ -9,8 +9,7 @@ const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "caremind.in")
 const RESERVED_SUBDOMAINS = new Set(["www", "admin", "app"]);
 
 const getHostname = (req) => {
-  // On Vercel and other reverse proxies, x-forwarded-host is the original
-  // public host. Fall back to host for local development.
+  // Prefer the original public host when running behind Vercel/proxies.
   const forwardedHost = req.headers.get("x-forwarded-host");
   const host = (forwardedHost || req.headers.get("host") || "")
     .split(",")[0]
@@ -19,16 +18,18 @@ const getHostname = (req) => {
   return host.split(":")[0].toLowerCase().replace(/\.$/, "");
 };
 
-const extractSubdomain = (req) => {
-  const hostname = getHostname(req);
-
-  // Support tenant.localhost:3000 during local development.
+const extractSubdomain = (hostname) => {
+  // Support tenant.localhost:3000 in local development.
   if (hostname.endsWith(".localhost")) {
-    const localSubdomain = hostname.slice(0, -".localhost".length);
-    return localSubdomain.includes(".") ? null : localSubdomain;
+    const subdomain = hostname.slice(0, -".localhost".length);
+
+    return !subdomain.includes(".") && !RESERVED_SUBDOMAINS.has(subdomain)
+      ? subdomain
+      : null;
   }
 
   const rootSuffix = "." + ROOT_DOMAIN;
+
   if (
     !ROOT_DOMAIN ||
     hostname === ROOT_DOMAIN ||
@@ -40,28 +41,35 @@ const extractSubdomain = (req) => {
 
   const subdomain = hostname.slice(0, -rootSuffix.length);
 
-  // Only resolve a single tenant label; reserved platform hosts are not tenants.
-  if (!subdomain || subdomain.includes(".") || RESERVED_SUBDOMAINS.has(subdomain)) {
-    return null;
-  }
-
-  return subdomain;
+  return !subdomain.includes(".") && !RESERVED_SUBDOMAINS.has(subdomain)
+    ? subdomain
+    : null;
 };
 
-export function proxy(req) {
-  const pathname = req.nextUrl.pathname;
-  const subdomain = extractSubdomain(req);
+const isPlatformHost = (hostname) =>
+  hostname === ROOT_DOMAIN ||
+  hostname === "www." + ROOT_DOMAIN ||
+  hostname === "localhost" ||
+  hostname === "127.0.0.1";
 
-  // Tenant traffic is resolved independently from platform-admin auth.
-  // Never send a tenant host through the /admin login redirect flow.
+export function proxy(req) {
+  const hostname = getHostname(req);
+  const pathname = req.nextUrl.pathname;
+  const subdomain = extractSubdomain(hostname);
+
+  // Organization subdomains are handled separately from platform routes.
   if (subdomain) {
     const tenantUrl = req.nextUrl.clone();
     tenantUrl.pathname = "/s/" + subdomain + pathname;
     return NextResponse.rewrite(tenantUrl);
   }
 
-  // Platform-admin authentication applies only on the root domain.
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+  // Admin exists only at the root domain under /admin.
+  // Never apply admin authentication to admin.<root-domain> or tenant hosts.
+  if (
+    isPlatformHost(hostname) &&
+    (pathname === "/admin" || pathname.startsWith("/admin/"))
+  ) {
     const adminToken = req.cookies.get("ADMIN_TOKEN")?.value;
     const isJWT =
       typeof adminToken === "string" &&
