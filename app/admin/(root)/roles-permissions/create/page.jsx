@@ -1,20 +1,20 @@
+import React, { Suspense } from "react";
+import { connection } from "next/server";
 import CreateRoleForm from "@/components/Admin/CreateRoleForm";
+import CreateRoleFormSkeleton from "@/components/Admin/CreateRoleFormSkeleton";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 
-import React, { Suspense } from 'react'
-
-const page = () => {
+export default function CreateRolePage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <CreateRolePage />
+    <Suspense fallback={<CreateRoleFormSkeleton />}>
+      <CreateRoleContent />
     </Suspense>
-  )
+  );
 }
 
-export default page
-
-async function CreateRolePage() {
+async function CreateRoleContent() {
+  await connection();
   let permissions = {};
   let permissionLoadError = false;
 
