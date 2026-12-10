@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useTenant } from "./TenantContext";
 
 const groups = [
@@ -13,9 +13,8 @@ const groups = [
 ];
 
 export default function Sidebar() {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { organization, subdomain } = useTenant();
+  const { organization } = useTenant();
   const [search, setSearch] = useState("");
   const name = organization?.legal_name || organization?.name || "Sunrise Healthcare";
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -36,7 +35,7 @@ export default function Sidebar() {
       <nav aria-label="Organization navigation" className="mt-3 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {filteredGroups.length ? filteredGroups.map((group) => <div key={group.label}><p className="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.15em] text-slate-400">{group.label}</p><div className="space-y-1">{group.items.map((item) => {
           const href = item.key === "overview" ? "/" : `/?section=${item.key}`;
-          const active = currentSection === item.key && pathname === "/";
+          const active = currentSection === item.key;
           return <Link key={item.key} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center gap-3 rounded-[6px] px-3 text-xs transition-colors ${active ? "bg-[#eef3ff] font-semibold text-[#2256da]" : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}><span className={`flex h-6 w-6 items-center justify-center rounded-[5px] text-sm ${active ? "bg-white text-[#2256da]" : "text-slate-400"}`}>{item.icon}</span>{item.label}</Link>;
         })}</div></div>) : <p className="px-3 py-4 text-[11px] text-slate-400">No matching pages.</p>}
       </nav>
