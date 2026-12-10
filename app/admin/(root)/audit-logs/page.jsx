@@ -1,28 +1,28 @@
 import React, { Suspense } from "react";
+import { connection } from "next/server";
 import AuditLogsOverview from "@/components/Admin/AuditLogsOverview";
+import AuditLogsOverviewSkeleton from "@/components/Admin/AuditLogsOverviewSkeleton";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 
-const page = () => {
+export default function AuditLogsPage() {
   return (
-    <Suspense fallback={<div>Loading..</div>}>
-      <AuditLogsPage />
+    <Suspense fallback={<AuditLogsOverviewSkeleton />}>
+      <AuditLogsContent />
     </Suspense>
-  )
+  );
 }
 
-export default page
-
-
-const AuditLogsPage = async () => {
+async function AuditLogsContent() {
+  await connection();
   const response = await apiFetch(`${apiRoutes["get-audit-logs"]}?page=1&page_size=100`, {
     method: "GET",
   });
+
   return (
     <AuditLogsOverview
       logs={response?.data?.items || []}
       pagination={response?.data?.pagination || null}
     />
   );
-};
-
+}
