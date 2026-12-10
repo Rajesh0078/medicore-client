@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function ForbiddenPage() {
   return (
-    <main className="flex min-h-[70dvh] items-center justify-center bg">
+    <main className="flex min-h-[68dvh] items-center justify-center bg">
       <div className="w-full max-w-md text-center">
         <div className="mb-5 text-7xl font-bold text-[#041d51]">
           403
