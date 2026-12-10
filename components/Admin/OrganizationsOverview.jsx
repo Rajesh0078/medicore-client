@@ -10,6 +10,7 @@ import {
   CancelCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import PageSectionTitle from "./PageSectionTitle";
 
 const read = (item, ...keys) => {
   for (const key of keys) {
@@ -191,21 +192,10 @@ export default function OrganizationsOverview({ organizations = [], loadError = 
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 pb-8">
-      <section className="flex flex-col justify-between gap-3 rounded-[6px] border border-header-muted bg-white px-4 py-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-500" /><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Platform directory</p></div>
-          <h2 className="mt-1 text-base font-semibold tracking-tight text-slate-900">Organization portfolio</h2>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-600">Monitor registered healthcare organizations, review onboarding status, and manage each organization workspace from one place.</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="rounded-[6px] border border-header-muted bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-600">Directory · {compactNumber(rows.length)} records</span>
-          <Link href="/admin/organizations/create" className="inline-flex min-h-9 items-center justify-center rounded-[6px] bg-primary-light px-3.5 text-xs font-semibold text-white transition-colors hover:opacity-90">+ Add organization</Link>
-        </div>
-      </section>
-
+      <PageSectionTitle />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => (
-          <section key={card.label} className={`flex min-h-[112px] items-center justify-between gap-3 rounded-[6px] border border-header-muted border-t-[3px] bg-white px-4 py-3 ${card.border}`}>
+          <section key={card.label} className={`flex min-h-28 items-center justify-between gap-3 rounded-[6px] border border-header-muted border-t-[3px] bg-white px-4 py-3 ${card.border}`}>
             <div className="min-w-0"><p className="text-xs font-semibold text-slate-700">{card.label}</p><p className="mt-1.5 text-[26px] font-semibold leading-7 tracking-tight text-slate-900 tabular-nums">{compactNumber(card.value)}</p><p className="mt-1 text-[11px] text-slate-500">{card.note}</p></div>
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] ${card.tone}`}><HugeiconsIcon icon={card.icon} size={21} strokeWidth={1.8} /></span>
           </section>
