@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 
@@ -82,6 +83,9 @@ const quickLinks = [
 ];
 
 export default async function AdminProfilePage() {
+  // The profile depends on the authenticated request cookie; do not prerender it.
+  await connection();
+
   const { profile, error } = await getCurrentProfile();
   const roles = Array.isArray(profile?.roles) ? profile.roles : [];
   const active = profile?.is_active === true;
