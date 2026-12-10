@@ -28,16 +28,17 @@ const extractSubdomain = (req) => {
     return localSubdomain.includes(".") ? null : localSubdomain;
   }
 
+  const rootSuffix = "." + ROOT_DOMAIN;
   if (
     !ROOT_DOMAIN ||
     hostname === ROOT_DOMAIN ||
-    hostname === \`www.\${ROOT_DOMAIN}\` ||
-    !hostname.endsWith(\`.\${ROOT_DOMAIN}\`)
+    hostname === "www." + ROOT_DOMAIN ||
+    !hostname.endsWith(rootSuffix)
   ) {
     return null;
   }
 
-  const subdomain = hostname.slice(0, -(\`.\${ROOT_DOMAIN}\`.length + 1));
+  const subdomain = hostname.slice(0, -rootSuffix.length);
 
   // Only resolve a single tenant label; reserved platform hosts are not tenants.
   if (!subdomain || subdomain.includes(".") || RESERVED_SUBDOMAINS.has(subdomain)) {
@@ -55,7 +56,7 @@ export function proxy(req) {
   // Never send a tenant host through the /admin login redirect flow.
   if (subdomain) {
     const tenantUrl = req.nextUrl.clone();
-    tenantUrl.pathname = \`/s/\${subdomain}\${pathname}\`;
+    tenantUrl.pathname = "/s/" + subdomain + pathname;
     return NextResponse.rewrite(tenantUrl);
   }
 
