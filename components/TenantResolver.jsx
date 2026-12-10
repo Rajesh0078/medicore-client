@@ -17,11 +17,23 @@ export default async function TenantResolver({ children, subdomain }) {
   try {
     const response = await apiFetch(
       apiRoutes["get-organization-by-code"](subdomain),
-      { method: "GET" },
+      {
+        method: "GET",
+        includeAdminToken: false,
+        redirectOnAuthError: false,
+      },
     );
     organization = unwrapOrganization(response);
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
+    // A tenant lookup must never redirect visitors to the platform-admin login.
+    // Treat missing or inaccessible tenant records as an invalid tenant URL.
+    if (
+      error instanceof ApiError &&
+      [401, 403, 404].includes(error.status)
+    ) {
+      notFound();
+    }
+
     console.error("Unable to resolve organization portal:", error);
     throw error;
   }
