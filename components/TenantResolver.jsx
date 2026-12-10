@@ -1,44 +1,24 @@
-import { notFound } from "next/navigation";
-import { ApiError, apiFetch } from "@/lib/api/apiFetch";
-import { apiRoutes } from "@/lib/api/apiRoutes";
-import Sidebar from "./Tenants/Sidebar";
-import Header from "./Tenants/Header";
-import { TenantProvider } from "./Tenants/TenantContext";
+import { headers } from 'next/headers'
+import React from 'react'
+import Sidebar from './Tenants/Sidebar';
+import Header from './Tenants/Header';
 
-const unwrapOrganization = (response) =>
-  response?.organization || response?.data?.organization || response?.data || response;
+const TenantResolver = async ({ children }) => {
+  const headersList = await headers()
+  const host = headersList.get("host");
+  const hostname = host?.split(":")[0];
 
-export default async function TenantResolver({ children, subdomain }) {
-  if (!subdomain || ["www", "admin", "app"].includes(subdomain.toLowerCase())) {
-    notFound();
-  }
-
-  let organization;
-  try {
-    const response = await apiFetch(
-      apiRoutes["get-organization-by-code"](subdomain),
-      { method: "GET" },
-    );
-    organization = unwrapOrganization(response);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
-    console.error("Unable to resolve organization portal:", error);
-    throw error;
-  }
-
-  if (!organization || organization?.success === false) notFound();
-
+  const subdomain = hostname?.split(".")[0];
   return (
-    <TenantProvider organization={organization} subdomain={subdomain}>
-      <div className="min-h-screen bg-[#f5f7fb]">
-        <Sidebar />
-        <div className="min-h-screen lg:pl-[252px]">
-          <Header />
-          <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-            {children}
-          </div>
-        </div>
+    <div>
+      <Sidebar />
+      <div>
+        <Header />
+        TenantResolver : {subdomain}
+        {children}
       </div>
-    </TenantProvider>
-  );
+    </div>
+  )
 }
+
+export default TenantResolver
