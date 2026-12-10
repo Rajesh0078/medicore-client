@@ -11,11 +11,13 @@ const TenantResolver = async ({ children }) => {
   const subdomain = hostname?.split(".")[0];
   return (
     <div>
-      <Sidebar />
-      <div>
-        <Header />
-        TenantResolver : {subdomain}
-        {children}
+      <Header />
+      <div className='flex gap-3'>
+        <Sidebar />
+        <div className='bg-slate-200/40 w-full rounded-[6px]'>
+          TenantResolver : {subdomain}
+          {children}
+        </div>
       </div>
     </div>
   )
