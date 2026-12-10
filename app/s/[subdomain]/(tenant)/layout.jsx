@@ -1,16 +1,10 @@
 import TenantResolver from "@/components/TenantResolver";
 import { Suspense } from "react";
 
-const Layout = async ({ children }) => {
+export default function TenantLayout({ children }) {
   return (
-    <div className="p-3">
-      <Suspense fallback={<div>Loading tenant...</div>}>
-        <TenantResolver >
-          {children}
-        </TenantResolver>
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="min-h-screen animate-pulse bg-[#f5f7fb]" />}>
+      <TenantResolver>{children}</TenantResolver>
+    </Suspense>
   );
-};
-
-export default Layout;
+}
