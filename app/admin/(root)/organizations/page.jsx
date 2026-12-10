@@ -26,12 +26,8 @@ async function OrganizationsOverviewContent() {
   let organizations = [];
   let loadError = null;
 
-  try {
-    const response = await apiFetch(apiRoutes["get-organizations"], { method: "GET" });
-    organizations = extractOrganizations(response);
-  } catch (error) {
-    loadError = error instanceof Error ? error.message : "Unexpected API error";
-  }
+  const response = await apiFetch(apiRoutes["get-organizations"], { method: "GET" });
+  organizations = extractOrganizations(response);
 
   return <OrganizationsOverview organizations={organizations} loadError={loadError} />;
 }
