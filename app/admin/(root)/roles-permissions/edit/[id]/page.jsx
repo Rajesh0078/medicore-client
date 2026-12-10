@@ -1,26 +1,27 @@
-import React, { Suspense } from 'react';
+import React, { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 import EditRoleForm from "@/components/Admin/EditRoleForm";
+import EditRoleFormSkeleton from "@/components/Admin/EditRoleFormSkeleton";
 
-
-const page = ({ params }) => {
+export default function EditRolePage({ params }) {
   return (
-    <Suspense fallback={<div>Loading....</div>}>
-      <EditRolePage params={params} />
+    <Suspense fallback={<EditRoleFormSkeleton />}>
+      <EditRoleContent params={params} />
     </Suspense>
-  )
+  );
 }
 
-export default page
-
-async function EditRolePage({ params }) {
+async function EditRoleContent({ params }) {
+  await connection();
   const { id } = await params;
   const [rolesResponse, permissionsResponse] = await Promise.all([
     apiFetch(apiRoutes["get-roles"], { method: "GET" }),
     apiFetch(apiRoutes["get-permissions"], { method: "GET" }),
   ]);
+
   const roles = rolesResponse?.data || [];
   const role = roles.find((item) => String(item.id) === String(id));
   if (!role) notFound();
