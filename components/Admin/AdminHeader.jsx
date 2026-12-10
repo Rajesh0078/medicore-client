@@ -27,7 +27,7 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
   const profileMenuRef = useRef(null);
   const profileButtonRef = useRef(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-  const [profileMenuPosition, setProfileMenuPosition] = useState({ top: 0, right: 12 });
+  const [profileMenuPosition, setProfileMenuPosition] = useState({ top: 60, right: 29 });
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState('');
   const [isExporting, setIsExporting] = useState(false);
@@ -96,6 +96,13 @@ const AdminHeader = ({ organizationWorkspace = false }) => {
           <button type="button" aria-label="Search"><HugeiconsIcon icon={Search} className="h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full" /></button>
           <button type="button" aria-label="Notifications"><HugeiconsIcon icon={Bell} className="h-8 w-8 x:bg-header-glass xl:border border-header-border p-1 xl:p-2 rounded-full" /></button>
           <button type="button" className="h-8 w-8 ml-2 xl:ml-0 sm:w-auto sm:px-4 text-primary text-xs font-medium flex gap-1 justify-center items-center bg-white rounded-full"><HugeiconsIcon icon={SparklesIcon} size={17} /><span className="mt-0.5 hidden sm:inline">Ask MedMind</span></button>
+          <div className="relative " ref={profileMenuRef}>
+            <button type="button" aria-label="Open profile menu" aria-haspopup="menu" aria-expanded={isProfileMenuOpen} onClick={() => setIsProfileMenuOpen((open) => !open)} className="flex h-9 items-center gap-2 rounded-full border border-header-border bg-header-glass px-1 text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[10px] font-bold text-primary">AD</span>
+              <span className="hidden text-left sm:block"><span className="block text-[11px] font-semibold leading-4">My account</span><span className="block text-[9px] text-blue-100">Administrator</span></span>
+              <span aria-hidden="true" className="text-[10px]">▾</span>
+            </button>
+          </div>
           <div className="relative ml-1">
             {isProfileMenuOpen && typeof document !== 'undefined' && createPortal(
               <div ref={profileMenuRef} role="menu" aria-label="Profile actions" style={{ position: 'fixed', top: profileMenuPosition.top, right: profileMenuPosition.right }} className="z-1100 w-64 overflow-hidden rounded-[8px] border border-slate-200 bg-white text-slate-800">
