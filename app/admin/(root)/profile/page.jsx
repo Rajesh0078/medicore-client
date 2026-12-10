@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
@@ -81,7 +82,7 @@ const quickLinks = [
   { title: "Account preferences", description: "Manage available workspace and regional preferences.", href: "/admin/settings", link: "Open preferences", icon: "⚙" },
 ];
 
-export default async function AdminProfilePage() {
+async function AdminProfileContent() {
   const { profile, error } = await getCurrentProfile();
   const roles = Array.isArray(profile?.roles) ? profile.roles : [];
   const active = profile?.is_active === true;
@@ -236,5 +237,22 @@ export default async function AdminProfilePage() {
 
       <p className="text-center text-[10px] text-slate-400">Profile information is provided by the authenticated account service. Fields not maintained by the service are shown as not provided.</p>
     </main>
+  );
+}
+
+
+export default function AdminProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-[1480px] space-y-5 px-4 pb-10 pt-5 sm:px-6">
+          <div className="h-20 animate-pulse rounded-[6px] bg-slate-100" />
+          <div className="h-48 animate-pulse rounded-[6px] bg-slate-100" />
+          <div className="h-96 animate-pulse rounded-[6px] bg-slate-100" />
+        </main>
+      }
+    >
+      <AdminProfileContent />
+    </Suspense>
   );
 }
