@@ -191,7 +191,7 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                 </select>
               </div>
             </div>
-            <div className="max-h-[680px] divide-y divide-slate-100 overflow-y-auto">
+            <div className="max-h-170 divide-y divide-slate-100 overflow-y-auto">
               {filteredRoles.map((role) => {
                 const selected = String(selectedRole?.id) === String(role.id);
                 return (
@@ -242,7 +242,7 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                 <div className="grid grid-cols-2 gap-2 border-b border-header-muted bg-slate-50/60 p-3 sm:grid-cols-4">
                   <MetricCard label="Modules with permissions" value={enabledModules} icon={Layers01Icon} tone="violet" />
                   <MetricCard label="Assigned permissions" value={grantedCount} icon={Shield02Icon} tone="emerald" />
-                  <MetricCard label="Assigned users" value={selectedRole.assigned_users_count ?? selectedRole.user_count ?? "—"} icon={UserGroupIcon} />
+                  <MetricCard label="Assigned users" value={selectedRole.assigned_users?.length ?? "0"} icon={UserGroupIcon} />
                   <MetricCard label="Last updated" value={dateLabel(selectedRole.updated_at)} icon={Calendar03Icon} tone="amber" />
                 </div>
 
@@ -280,7 +280,25 @@ export default function RolesPermissionsWorkspace({ roles = [], allPermissions =
                   </div>
                 )}
 
-                {detailTab === "assigned-users" && <EmptyState title="Assigned users are unavailable" description="The current roles API does not provide the users assigned to this role. No sample assignments are displayed." />}
+                {detailTab === "assigned-users" && selectedRole?.assigned_users?.length ? (
+                  <div className="p-3 grid grid-cols-2 gap-2">
+                    {selectedRole.assigned_users.map((user) => (
+                      <div key={user.email} className="rounded-[6px] border border-header-muted px-3 py-2.5 flex gap-2 items-center">
+                        <div className="h-9 w-9 bg-slate-100 rounded-full flex justify-center items-center border border-header-muted">
+                          {user.first_name.charAt(0)}{user.last_name.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-slate-800">
+                            {user.first_name} {user.last_name}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-slate-500">{user.email}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState title="Assigned users are unavailable" description="The current roles API does not provide the users assigned to this role. No sample assignments are displayed." />
+                )}
                 {detailTab === "details" && (
                   <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                     <div className="rounded-[6px] border border-header-muted p-3"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Role identity</p><p className="mt-2 text-xs font-semibold text-slate-800">{prettify(selectedRole._name)}</p><p className="mt-1 text-[10px] text-slate-500">ID: {selectedRole.id}</p></div>
