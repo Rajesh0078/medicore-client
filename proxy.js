@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "caremind.in")
-  .replace(/^https?:\\/\\//, "")
+  .replace(/^https?:\/\//, "")
   .split("/")[0]
   .split(":")[0]
   .toLowerCase();
@@ -16,7 +16,7 @@ const getHostname = (req) => {
     .split(",")[0]
     .trim();
 
-  return host.split(":")[0].toLowerCase().replace(/\\.$/, "");
+  return host.split(":")[0].toLowerCase().replace(/\.$/, "");
 };
 
 const extractSubdomain = (req) => {
@@ -31,13 +31,13 @@ const extractSubdomain = (req) => {
   if (
     !ROOT_DOMAIN ||
     hostname === ROOT_DOMAIN ||
-    hostname === `www.${ROOT_DOMAIN}` ||
-    !hostname.endsWith(`.${ROOT_DOMAIN}`)
+    hostname === \`www.\${ROOT_DOMAIN}\` ||
+    !hostname.endsWith(\`.\${ROOT_DOMAIN}\`)
   ) {
     return null;
   }
 
-  const subdomain = hostname.slice(0, -(`.${ROOT_DOMAIN}`.length + 1));
+  const subdomain = hostname.slice(0, -(\`.\${ROOT_DOMAIN}\`.length + 1));
 
   // Only resolve a single tenant label; reserved platform hosts are not tenants.
   if (!subdomain || subdomain.includes(".") || RESERVED_SUBDOMAINS.has(subdomain)) {
@@ -55,7 +55,7 @@ export function proxy(req) {
   // Never send a tenant host through the /admin login redirect flow.
   if (subdomain) {
     const tenantUrl = req.nextUrl.clone();
-    tenantUrl.pathname = `/s/${subdomain}${pathname}`;
+    tenantUrl.pathname = \`/s/\${subdomain}\${pathname}\`;
     return NextResponse.rewrite(tenantUrl);
   }
 
@@ -64,7 +64,7 @@ export function proxy(req) {
     const adminToken = req.cookies.get("ADMIN_TOKEN")?.value;
     const isJWT =
       typeof adminToken === "string" &&
-      /^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$/.test(adminToken);
+      /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(adminToken);
 
     if (!isJWT && pathname !== "/admin/login") {
       return NextResponse.redirect(new URL("/admin/login", req.url));
