@@ -18,7 +18,7 @@ export default function Sidebar() {
   const { organization, subdomain } = useTenant();
   const [search, setSearch] = useState("");
   const name = organization?.legal_name || organization?.name || "Sunrise Healthcare";
-  const initials = name.split(/\\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const currentSection = searchParams.get("section") || "overview";
   const filteredGroups = useMemo(() => groups.map((group) => ({ ...group, items: group.items.filter((item) => item.label.toLowerCase().includes(search.toLowerCase())) })).filter((group) => group.items.length), [search]);
 
