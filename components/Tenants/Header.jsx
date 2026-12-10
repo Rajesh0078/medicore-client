@@ -12,7 +12,7 @@ const facilities = [
 ];
 
 export default function Header() {
-  const { organization, subdomain } = useTenant();
+  const { organization } = useTenant();
   const [facilityOpen, setFacilityOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
