@@ -11,7 +11,7 @@ const PageSectionTitle = () => {
         <span className="flex md:h-11 md:w-11 p-2 shrink-0 items-center justify-center rounded-[6px] bg-blue-50 text-blue-800">
           <HugeiconsIcon icon={Shield02Icon} size={25} />
         </span>
-        <div>
+        <div className='mt-0.5'>
           <h2 className="text-sm! md:text-lg font-semibold tracking-tight text-slate-900">
             {title}
           </h2>
@@ -20,16 +20,20 @@ const PageSectionTitle = () => {
           </p>
         </div>
       </div>
-      <div className="flex gap-2">
-        {
-          actions.map(action => {
-            return <button key={action.key} type="button" onClick={() => handleHeaderAction(action.key)} className={`transition-colors px-4 py-1 text-[13px]! border rounded ${action.type === 'primary' ? 'bg-primary-light text-white border-transparent' : 'bg-header-glass border-header-border'}`}>
-              {action.icon && <HugeiconsIcon icon={action.icon} className="inline font-bold mr-1 mb-0.5" size={15} />}
-              {action.label}
-            </button>
-          })
-        }
-      </div>
+      {
+        actions.length > 0 && (
+          <div className="flex gap-2">
+            {
+              actions.map(action => {
+                return <button key={action.key} type="button" onClick={() => handleHeaderAction(action.key)} className={`transition-colors px-4 py-1 text-[13px]! border rounded ${action.type === 'primary' ? 'bg-primary-light text-white border-transparent' : 'bg-header-glass border-header-border'}`}>
+                  {action.icon && <HugeiconsIcon icon={action.icon} className="inline font-bold mr-1 mb-0.5" size={15} />}
+                  {action.label}
+                </button>
+              })
+            }
+          </div>
+        )
+      }
     </section>
   )
 }

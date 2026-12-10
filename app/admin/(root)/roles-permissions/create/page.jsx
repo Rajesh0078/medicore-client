@@ -2,7 +2,19 @@ import CreateRoleForm from "@/components/Admin/CreateRoleForm";
 import { apiFetch } from "@/lib/api/apiFetch";
 import { apiRoutes } from "@/lib/api/apiRoutes";
 
-export default async function CreateRolePage() {
+import React, { Suspense } from 'react'
+
+const page = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <CreateRolePage />
+    </Suspense>
+  )
+}
+
+export default page
+
+async function CreateRolePage() {
   let permissions = {};
   let permissionLoadError = false;
 
