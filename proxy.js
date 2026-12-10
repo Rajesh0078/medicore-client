@@ -25,6 +25,19 @@ export async function proxy(req) {
   const pathname = req.nextUrl.pathname;
 
   if (subdomain) {
+    const tenantToken = req.cookies.get("TENANT_TOKEN")?.value || null;
+    const isJWT =
+      typeof tenantToken === "string" &&
+      /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(tenantToken);
+
+    if (!isJWT && pathname !== "/login") {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+
+    if (isJWT && pathname === "/login") {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+
     return NextResponse.rewrite(new URL(`/s/${subdomain}${pathname}`, req.url));
   }
 

@@ -9,7 +9,6 @@ const Layout = async ({ children }) => {
           {children}
         </TenantResolver>
       </Suspense>
-
     </div>
   );
 };

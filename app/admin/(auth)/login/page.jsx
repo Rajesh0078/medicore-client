@@ -4,9 +4,9 @@
 import React, { useEffect, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { loginAction } from "@/lib/actions/admin/loginAction";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { EyeOffIcon, ShieldCheckIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import { adminLoginAction } from "@/lib/actions/admin/loginAction";
 
 const Login = () => {
   const router = useRouter();
@@ -32,7 +32,7 @@ const Login = () => {
       ip
     }
     startTransition(async () => {
-      const result = await loginAction(payload);
+      const result = await adminLoginAction(payload);
       if (result.success) {
         router.replace("/admin/overview");
       } else {
